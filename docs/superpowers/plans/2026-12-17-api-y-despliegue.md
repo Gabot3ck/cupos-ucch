@@ -86,7 +86,7 @@ Módulos: `salud`, `demos`, `reloj`, `catalogos`, `citas`, `cupos`, `ofertas`, `
 
 ## Rama `feature/base-monorepo` (Tareas 1 y 2)
 
-### Tarea 1: Monorepo, `compartido` y configuración del backend
+### Task 1: Monorepo, `compartido` y configuración del backend
 
 **Files:**
 - Create: `package.json`, `.nvmrc`, `tsconfig.base.json`, `.env.example`
@@ -135,7 +135,7 @@ expect(() => leerConfig({})).toThrow(/DATABASE_URL/);
 - [ ] **Step 4: Verificar.** Run: `npm test && npm run typecheck`. Expected: PASS, sin errores de tipos.
 - [ ] **Step 5: Commit** `chore: monorepo con compartido y configuración del backend`
 
-### Tarea 2: Página mínima del frontend
+### Task 2: Página mínima del frontend
 
 **Files:**
 - Create: `frontend/package.json`, `frontend/tsconfig.json`, `frontend/vite.config.ts`, `frontend/index.html`, `frontend/src/main.tsx`, `frontend/src/App.tsx`, `frontend/src/App.test.tsx`, `frontend/src/estilos.css`, `frontend/src/test/setup.ts`
@@ -165,7 +165,7 @@ expect(screen.getByRole('link', { name: 'Documentación de la API' })).toHaveAtt
 
 ## Rama `feature/base-datos` (Tareas 3 a 5)
 
-### Tarea 3: PostgreSQL local, migraciones y esquema
+### Task 3: PostgreSQL local, migraciones y esquema
 
 **Files:**
 - Create: `docker-compose.yml`, `backend/sql/init/01-rol-app.sh`, `backend/sql/migraciones/001_esquema.sql`
@@ -229,7 +229,7 @@ Más una prueba unitaria de `conTransaccion` con una `Consulta` falsa: `ok` → 
 - [ ] **Step 4: Verificar.** Run: `npm run test:integracion -w backend && npm test -w backend`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(db): esquema, migraciones y PostgreSQL local`
 
-### Tarea 4: Garantías en la base (R4, R5, R6 y permisos)
+### Task 4: Garantías en la base (R4, R5, R6 y permisos)
 
 **Files:**
 - Create: `backend/sql/migraciones/002_garantias.sql`, `backend/test/garantias.int.test.ts`
@@ -265,7 +265,7 @@ it('una oferta no puede apuntar a un cupo de otra demo')                   // 23
 - [ ] **Step 4: Verificar.** Expected: PASS.
 - [ ] **Step 5: Commit** `feat(db): garantías de R4, R5 y R6 en la base`
 
-### Tarea 5: Carga de datos (semilla)
+### Task 5: Carga de datos (semilla)
 
 **Files:**
 - Create: `backend/src/db/semilla/leer.ts`, `backend/src/db/semilla/leer.test.ts`, `backend/src/db/semilla/cargar.ts`, `backend/test/semilla.int.test.ts`
@@ -311,7 +311,7 @@ expect(await cargarSemilla(poolAdminPrueba(), DATOS)).toBe('ya_existia');   // e
 
 ## Rama `feature/api-base` (Tareas 6 a 8)
 
-### Tarea 6: App Express, errores, salud y Swagger
+### Task 6: App Express, errores, salud y Swagger
 
 **Files:**
 - Create: `backend/src/app.ts`, `backend/src/servidor.ts`, `backend/src/http/openapi.ts`, `backend/src/http/errores.ts`, `backend/src/http/errores.test.ts`, `backend/src/modulos/salud/rutas.ts`, `backend/test/app.int.test.ts`
@@ -353,7 +353,7 @@ await request(app).get('/api/no-existe').expect(404).expect(r => expect(r.body.c
 - [ ] **Step 4: Verificar.** Expected: PASS. Run manual: `npm run dev -w backend` y abrir `http://localhost:3000/api/docs`.
 - [ ] **Step 5: Commit** `feat(api): app, errores, salud y Swagger`
 
-### Tarea 7: Demos y reloj
+### Task 7: Demos y reloj
 
 **Files:**
 - Create: `backend/src/dominio/tiempo.ts`, `backend/src/dominio/tiempo.test.ts`
@@ -422,7 +422,7 @@ await request(app).put('/api/reloj').set('X-Demo-Id', demoId).send({ ahora: '202
 - [ ] **Step 4: Verificar.** Expected: PASS.
 - [ ] **Step 5: Commit** `feat(api): demos aisladas y reloj simulado`
 
-### Tarea 8: Catálogos
+### Task 8: Catálogos
 
 **Files:**
 - Create: `backend/src/modulos/catalogos/{datos,rutas}.ts`, `backend/test/catalogos.int.test.ts`
@@ -442,7 +442,7 @@ await request(app).put('/api/reloj').set('X-Demo-Id', demoId).send({ ahora: '202
 
 ## Rama `feature/despliegue` (Tarea 9) y `release/0.1.0`
 
-### Tarea 9: Imágenes, compose de producción y CI
+### Task 9: Imágenes, compose de producción y CI
 
 **Files:**
 - Create: `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `.dockerignore`, `docker-compose.prod.yml`, `.env.production.example`, `.github/workflows/ci.yml`
@@ -497,7 +497,7 @@ Expected: todo responde. Luego `down -v`.
 
 Todo en esta rama es puro: sin Express, sin `pg`, solo pruebas unitarias.
 
-### Tarea 10: R1, estados de la cita
+### Task 10: R1, estados de la cita
 
 **Files:**
 - Create: `backend/src/modulos/citas/dominio/estados.ts`, `estados.test.ts`
@@ -516,7 +516,7 @@ Todo en esta rama es puro: sin Express, sin `pg`, solo pruebas unitarias.
 - [ ] **Step 2–4:** FAIL → implementar con una tabla `const TRANSICIONES: Record<EstadoCita, readonly EstadoCita[]>` → PASS.
 - [ ] **Step 5: Commit** `feat(dominio): R1 estados de la cita`
 
-### Tarea 11: R2 liberación y R7 riesgo
+### Task 11: R2 liberación y R7 riesgo
 
 **Files:**
 - Modify: `backend/src/modulos/citas/dominio/liberacion.ts` (+ prueba)
@@ -538,7 +538,7 @@ Todo en esta rama es puro: sin Express, sin `pg`, solo pruebas unitarias.
 - [ ] **Step 2–4:** FAIL → implementar → PASS.
 - [ ] **Step 5: Commit** `feat(dominio): R2 liberación y R7 riesgo`
 
-### Tarea 12: R3 orden y R4 elegibilidad (candidatos)
+### Task 12: R3 orden y R4 elegibilidad (candidatos)
 
 **Files:**
 - Create: `backend/src/modulos/cupos/dominio/candidatos.ts`, `candidatos.test.ts`, `explicacion.ts`, `explicacion.test.ts`
@@ -583,7 +583,7 @@ Todo en esta rama es puro: sin Express, sin `pg`, solo pruebas unitarias.
 - [ ] **Step 2–4:** FAIL → implementar → PASS.
 - [ ] **Step 5: Commit** `feat(dominio): R3 orden y R4 elegibilidad con explicación`
 
-### Tarea 13: Estado del cupo, ofertas y respuestas (R5)
+### Task 13: Estado del cupo, ofertas y respuestas (R5)
 
 **Files:**
 - Create: `backend/src/modulos/cupos/dominio/estado-cupo.ts`, `estado-cupo.test.ts`
@@ -622,7 +622,7 @@ Todo en esta rama es puro: sin Express, sin `pg`, solo pruebas unitarias.
 
 ## Rama `feature/api-citas` (Tarea 14)
 
-### Tarea 14: Agenda, cambio de estado y llegada
+### Task 14: Agenda, cambio de estado y llegada
 
 **Files:**
 - Create: `backend/src/modulos/citas/{datos,servicio,rutas}.ts`, `backend/test/citas.int.test.ts`
@@ -670,7 +670,7 @@ await post(demo, '/api/citas/CIT-0001/estado', { estado: 'no_asistio', secretari
 
 ## Rama `feature/api-cupos-ofertas` (Tarea 15)
 
-### Tarea 15: Cupos, candidatos, ofertas y respuestas
+### Task 15: Cupos, candidatos, ofertas y respuestas
 
 **Files:**
 - Create: `backend/src/modulos/cupos/{datos,servicio,rutas}.ts`, `backend/src/modulos/ofertas/{datos,servicio,rutas}.ts`, `backend/test/cupos-ofertas.int.test.ts`, `backend/test/aceptacion.int.test.ts`
@@ -738,7 +738,7 @@ expect((await get(demo, '/api/ofertas?cupoId=CIT-0068')).body.ofertas).toHaveLen
 
 ## Rama `feature/api-panel-recordatorios` (Tareas 16 a 18)
 
-### Tarea 16: Panel de la jefa
+### Task 16: Panel de la jefa
 
 **Files:**
 - Create: `backend/src/modulos/panel/dominio/indicadores.ts`, `indicadores.test.ts`, `backend/src/modulos/panel/{datos,rutas}.ts`, `backend/test/panel.int.test.ts`
@@ -770,7 +770,7 @@ expect((await get(demo, '/api/ofertas?cupoId=CIT-0068')).body.ofertas).toHaveLen
 - [ ] **Step 2–4:** FAIL → implementar → PASS.
 - [ ] **Step 5: Commit** `feat(api): panel de cupos liberados y recuperados`
 
-### Tarea 17: Recordatorios priorizados
+### Task 17: Recordatorios priorizados
 
 **Files:**
 - Create: `backend/src/modulos/recordatorios/dominio/orden.ts`, `orden.test.ts`, `backend/src/modulos/recordatorios/{datos,rutas}.ts`, `backend/test/recordatorios.int.test.ts`
@@ -797,7 +797,7 @@ expect((await get(demo, '/api/ofertas?cupoId=CIT-0068')).body.ofertas).toHaveLen
 - [ ] **Step 2–4:** FAIL → implementar → PASS.
 - [ ] **Step 5: Commit** `feat(api): recordatorios priorizados por riesgo`
 
-### Tarea 18: Documentación completa, cobertura y la pregunta de las 5.000 personas
+### Task 18: Documentación completa, cobertura y la pregunta de las 5.000 personas
 
 **Files:**
 - Create: `backend/test/openapi.int.test.ts`, `backend/scripts/medir-5000.ts`
