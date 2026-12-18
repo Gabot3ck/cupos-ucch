@@ -1,0 +1,43 @@
+{
+  "name": "@cupos/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API REST de cupos que no se pierden",
+  "type": "module",
+  "engines": {
+    "node": "26.15.1"
+  },
+  "scripts": {
+    "prebuild": "npm run build -w @cupos/compartido",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/servidor.js",
+    "predev": "npm run build -w @cupos/compartido",
+    "dev": "tsx watch --env-file-if-exists=../.env src/servidor.ts",
+    "pretest": "npm run build -w @cupos/compartido",
+    "test": "vitest run --project unit",
+    "pretest:integracion": "npm run build -w @cupos/compartido",
+    "test:integracion": "vitest run --project integracion",
+    "pretest:cobertura": "npm run build -w @cupos/compartido",
+    "test:cobertura": "vitest run --coverage",
+    "pretypecheck": "npm run build -w @cupos/compartido",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:preparar": "tsx --env-file-if-exists=../.env src/cli/preparar-db.ts"
+  },
+  "dependencies": {
+    "@asteasolutions/zod-to-openapi": "^9.3.0",
+    "@cupos/compartido": "^0.1.0",
+    "express": "5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "pg": "^8.23.1",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "@types/swagger-ui-express": "^4.1.8",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16"
+  }
+}
