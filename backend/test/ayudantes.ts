@@ -69,3 +69,19 @@ export const insertarOfertaDePrueba = async (c: pg.Pool, demoId: string): Promis
   );
   return o.rows[0]!.id;
 };
+
+import type { Config } from '../src/config.js';
+import { crearApp } from '../src/app.js';
+
+export const configPrueba = (cambios: Partial<Config> = {}): Config => ({
+  puerto: 0,
+  databaseUrl: URL_PRUEBA_APP,
+  databaseUrlAdmin: URL_PRUEBA_ADMIN,
+  datosDir: CARPETA_DATOS,
+  limiteDemosPorHora: 1000,
+  confiarEnProxy: false,
+  ...cambios,
+});
+
+/** App de Express conectada a la base de pruebas con el rol de la app. */
+export const appPrueba = (cambios: Partial<Config> = {}) => crearApp({ pool: poolPrueba(), config: configPrueba(cambios) });
