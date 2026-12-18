@@ -1,6 +1,11 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // Las pruebas usan el código fuente de compartido, no su dist (que puede estar desactualizado).
+  resolve: {
+    alias: { '@cupos/compartido': fileURLToPath(new URL('../compartido/src/index.ts', import.meta.url)) },
+  },
   test: {
     coverage: {
       provider: 'v8',

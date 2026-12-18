@@ -1,18 +1,18 @@
-import express, { type RequestHandler } from 'express';
+import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import type pg from 'pg';
 import { z } from 'zod';
 import type { Config } from './config.js';
 import { crearRegistro, generarDocumento, type ContextoRutas } from './http/openapi.js';
 import { manejadorErrores } from './http/errores.js';
+import { cargarDemo } from './http/demo.js';
 import { rutasSalud } from './modulos/salud/rutas.js';
+import { rutasDemos } from './modulos/demos/rutas.js';
+import { rutasReloj } from './modulos/reloj/rutas.js';
 
 z.config(z.locales.es());
 
 export type Dependencias = { readonly pool: pg.Pool; readonly config: Config };
-
-/** Middleware de demo; lo reemplaza el de la Tarea 7. */
-const sinDemo: RequestHandler = (_req, _res, next) => next();
 
 export const crearApp = ({ pool, config }: Dependencias): express.Express => {
   const app = express();
@@ -22,8 +22,10 @@ export const crearApp = ({ pool, config }: Dependencias): express.Express => {
 
   const router = express.Router();
   const registro = crearRegistro();
-  const ctx: ContextoRutas = { router, registro, pool, cargarDemo: sinDemo };
+  const ctx: ContextoRutas = { router, registro, pool, cargarDemo: cargarDemo(pool) };
   rutasSalud(ctx);
+  rutasDemos(ctx, config.limiteDemosPorHora);
+  rutasReloj(ctx);
 
   const documento = generarDocumento(registro);
   app.get('/api/openapi.json', (_req, res) => {
