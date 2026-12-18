@@ -40,8 +40,9 @@ revisar "cabecera noindex"                    "curl -sI https://$HOST | grep -qi
 revisar "Node no instalado en el host"        '! command -v node'
 revisar "PostgreSQL no instalado en el host"  '! command -v psql && ! command -v postgres'
 
-# Ningún puerto aparte de 22, 80 y 443 debe escuchar fuera de localhost.
-publicos=$(sudo ss -Htlnp | awk '{print $4}' | grep -vE '^(127\.0\.0\.1|\[::1\]|127\.0\.0\.53(%lo)?):' \
+# Ningún puerto aparte de 22, 80 y 443 debe escuchar fuera de loopback (127.0.0.0/8 o ::1;
+# 127.0.0.53 y 127.0.0.54 son el DNS local de systemd-resolved en Ubuntu).
+publicos=$(sudo ss -Htlnp | awk '{print $4}' | grep -vE '^(127(\.[0-9]+){3}(%[a-z0-9]+)?|\[::1\]):' \
   | grep -vE ':(22|80|443)$' || true)
 if [ -z "$publicos" ]; then ok "solo 22, 80 y 443 expuestos"; else falla "puertos expuestos: $(echo $publicos)"; fi
 
