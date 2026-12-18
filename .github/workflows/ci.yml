@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Tipos, pruebas y cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: PostgreSQL de pruebas
+        run: docker compose up -d db --wait
+      - run: npm run typecheck
+      - name: Backend (unidad + integración, cobertura ≥ 80 %)
+        run: npm run test:cobertura -w @cupos/backend
+      - name: Frontend (cobertura ≥ 80 %)
+        run: npm run test -w @cupos/frontend -- --coverage
+
+  imagenes:
+    name: Imágenes de producción
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      POSTGRES_PASSWORD: solo_ci
+      APP_DB_PASSWORD: solo_ci_app
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f docker-compose.prod.yml build
