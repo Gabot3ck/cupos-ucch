@@ -23,7 +23,7 @@ export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Prop
   const [principal, ...otras] = accionesDirectas(cita);
   const cancelable = cita.acciones.includes('cancelada');
   const cerrada = cita.acciones.length === 0;
-  const a = <span className="sr-only"> a {cita.pacienteId}</span>;
+  const a = <span className="sr-only">a {cita.pacienteId}</span>;
 
   const registrar = () => {
     if (!principal) return;
@@ -55,7 +55,7 @@ export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Prop
         <div className="mt-1 flex gap-1">
           {principal ? (
             <button type="button" disabled={ocupado} onClick={registrar} className={`min-w-0 grow px-0.5 ${BOTON}`}>
-              {ACCION[principal]}
+              {ACCION[principal]}{' '}
               {a}
             </button>
           ) : null}
@@ -72,7 +72,7 @@ export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Prop
           ) : null}
           {!principal && cancelable ? (
             <button type="button" onClick={() => alElegir({ cita, otras, cancelable })} className={`grow px-2 ${BOTON}`}>
-              {ACCION.cancelada}
+              {ACCION.cancelada}{' '}
               {a}
             </button>
           ) : null}

@@ -1,12 +1,14 @@
-import { useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router';
+import { useState } from 'react';
 import type { CitaAgenda, EstadoCita } from '@cupos/compartido';
 import { usarAgenda, usarCatalogos } from '../../api/consultas';
 import { Boton } from '../../comun/Boton';
+import { diaValido, usarBusqueda } from '../../comun/busqueda';
 import { Carga } from '../../comun/Carga';
 import { FallaDeCarga } from '../../comun/FallaDeCarga';
-import { DIAS_AGENDA, diaCorto, diaLargo, fechaDe } from '../../comun/fechas';
+import { diaLargo, fechaDe } from '../../comun/fechas';
 import { usarPantallaAncha } from '../../comun/pantalla';
+import { Selector } from '../../comun/Selector';
+import { SelectorDia } from '../../comun/SelectorDia';
 import { ESTADO_CITA } from '../../comun/textos';
 import { usarTitulo } from '../../comun/titulo';
 import { usarDemo } from '../../demo/contexto';
@@ -15,31 +17,13 @@ import { filtrarCitas } from './filtros';
 import { Grilla, ListaPorHora } from './Grilla';
 import { TarjetaCita } from './TarjetaCita';
 
-const FILTROS = ['profesional', 'box', 'estado'] as const;
-type Filtro = (typeof FILTROS)[number];
-
 const esEstado = (x: string | null): x is EstadoCita => x !== null && x in ESTADO_CITA;
-
-const Selector = ({ nombre, valor, alElegir, children }: { nombre: string; valor: string; alElegir: (v: string) => void; children: ReactNode }) => (
-  <label className="grid gap-0.5 text-sm text-texto-2">
-    {nombre}
-    <select
-      value={valor}
-      onChange={(e) => alElegir(e.target.value)}
-      className="min-h-11 border-b border-texto-2 bg-white pr-2 text-base font-medium text-texto"
-    >
-      <option value="">Todos</option>
-      {children}
-    </select>
-  </label>
-);
 
 export const PantallaAgenda = () => {
   usarTitulo('Agenda');
   const { ahora } = usarDemo();
-  const [busqueda, setBusqueda] = useSearchParams();
-  const pedida = busqueda.get('fecha');
-  const fecha = pedida && DIAS_AGENDA.includes(pedida) ? pedida : fechaDe(ahora);
+  const [busqueda, cambiar] = usarBusqueda();
+  const fecha = diaValido(busqueda.get('fecha')) ?? fechaDe(ahora);
   const estado = busqueda.get('estado');
   const filtros = {
     profesional: busqueda.get('profesional') ?? '',
@@ -53,18 +37,6 @@ export const PantallaAgenda = () => {
   const [elegida, setElegida] = useState<CitaElegida | null>(null);
   const [mensaje, setMensaje] = useState('');
 
-  const cambiar = (cambios: Partial<Record<Filtro | 'fecha', string>>) =>
-    setBusqueda(
-      (previa) => {
-        const nueva = new URLSearchParams(previa);
-        for (const [clave, valor] of Object.entries(cambios)) {
-          if (valor) nueva.set(clave, valor);
-          else nueva.delete(clave);
-        }
-        return nueva;
-      },
-      { replace: true },
-    );
   const alTerminar = (cita: CitaAgenda) => {
     setElegida(null);
     setMensaje(`${cita.pacienteId}: ${ESTADO_CITA[cita.estado]}`);
@@ -96,36 +68,23 @@ export const PantallaAgenda = () => {
     <>
       <h1 className="text-2xl font-semibold">Agenda del {diaLargo(fecha)}</h1>
       <div className="mt-4 mb-5 flex flex-wrap items-end gap-x-6 gap-y-4">
-        <div role="group" aria-label="Día" className="flex flex-wrap gap-2">
-          {DIAS_AGENDA.map((dia) => (
-            <button
-              key={dia}
-              type="button"
-              aria-pressed={dia === fecha}
-              aria-label={diaLargo(dia)}
-              onClick={() => cambiar({ fecha: dia })}
-              className="min-h-11 rounded-full border border-azul px-4 font-medium hover:bg-halo aria-pressed:border-morado aria-pressed:bg-morado aria-pressed:text-white"
-            >
-              {diaCorto(dia)}
-            </button>
-          ))}
-        </div>
+        <SelectorDia fecha={fecha} alElegir={(dia) => cambiar({ fecha: dia })} />
         <div className="flex flex-wrap gap-x-5 gap-y-3 lg:ml-auto">
-          <Selector nombre="Profesional" valor={filtros.profesional} alElegir={(v) => cambiar({ profesional: v })}>
+          <Selector nombre="Profesional" vacio="Todos" valor={filtros.profesional} alElegir={(v) => cambiar({ profesional: v })}>
             {catalogos?.profesionales.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.id}
               </option>
             ))}
           </Selector>
-          <Selector nombre="Box" valor={filtros.box} alElegir={(v) => cambiar({ box: v })}>
+          <Selector nombre="Box" vacio="Todos" valor={filtros.box} alElegir={(v) => cambiar({ box: v })}>
             {catalogos?.boxes.map((b) => (
               <option key={b} value={b}>
                 {b}
               </option>
             ))}
           </Selector>
-          <Selector nombre="Estado" valor={filtros.estado} alElegir={(v) => cambiar({ estado: v })}>
+          <Selector nombre="Estado" vacio="Todos" valor={filtros.estado} alElegir={(v) => cambiar({ estado: v })}>
             {Object.entries(ESTADO_CITA).map(([valor, texto]) => (
               <option key={valor} value={valor}>
                 {texto}

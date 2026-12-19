@@ -71,7 +71,7 @@ describe('registrar', () => {
         return { cita: citas[0], cupoLiberado: false, cupoId: null };
       },
     });
-    await usuario.click((await tarjeta('PAC-052')).getByRole('button', { name: /^Confirmar/ }));
+    await usuario.click((await tarjeta('PAC-052')).getByRole('button', { name: 'Confirmar a PAC-052' }));
     expect(await (await tarjeta('PAC-052')).findByText('Confirmada')).toBeInTheDocument();
     expect(api.de('POST /api/citas/CIT-0045/estado').map((p) => p.cuerpo)).toEqual([{ estado: 'confirmada', secretariaId: 'SEC-01' }]);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('PAC-052: Confirmada'));

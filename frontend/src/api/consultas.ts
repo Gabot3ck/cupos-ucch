@@ -69,7 +69,9 @@ export const usarCupos = () => usarLectura<ListaCupos>('/cupos', { refetchInterv
 export const usarCandidatos = (cupoId: string) =>
   usarLectura<CandidatosCupo>(`/cupos/${encodeURIComponent(cupoId)}/candidatos`, { refetchInterval: CADA_15_S });
 export const usarPanel = (rango: ConsultaPanel) => usarLectura<Panel>(`/panel${consulta(rango)}`);
-export const usarOfertas = (filtro: FiltroOfertas) => usarLectura<ListaOfertas>(`/ofertas${consulta(filtro)}`);
+/** El orden fijo hace que los mismos filtros compartan la misma lectura. */
+export const usarOfertas = ({ cupoId, pacienteId, respuesta }: FiltroOfertas) =>
+  usarLectura<ListaOfertas>(`/ofertas${consulta({ cupoId, pacienteId, respuesta })}`);
 export const usarRecordatorios = (fecha: Fecha) => usarLectura<ListaRecordatorios>(`/recordatorios${consulta({ fecha })}`);
 
 // Escritura: termina cuando la pantalla ya tiene los datos nuevos, también si una regla la rechazó.

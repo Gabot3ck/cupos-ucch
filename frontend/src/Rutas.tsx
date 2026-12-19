@@ -3,16 +3,8 @@ import { usarTitulo } from './comun/titulo';
 import { Marco } from './marco/Marco';
 import { PantallaAgenda } from './pantallas/agenda/PantallaAgenda';
 import { PantallaCupos } from './pantallas/cupos/PantallaCupos';
-
-const EnConstruccion = ({ vista }: { vista: string }) => {
-  usarTitulo(vista);
-  return (
-    <>
-      <h1 className="text-2xl font-semibold">{vista}</h1>
-      <p className="mt-3">Esta vista está en construcción.</p>
-    </>
-  );
-};
+import { PantallaPanel } from './pantallas/panel/PantallaPanel';
+import { PantallaRecordatorios } from './pantallas/recordatorios/PantallaRecordatorios';
 
 const NoExiste = () => {
   usarTitulo('Página no encontrada');
@@ -33,8 +25,8 @@ export const Rutas = () => (
       <Route index element={<Navigate to="/agenda" replace />} />
       <Route path="agenda" element={<PantallaAgenda />} />
       <Route path="cupos/:cupoId?" element={<PantallaCupos />} />
-      <Route path="panel" element={<EnConstruccion vista="Panel" />} />
-      <Route path="recordatorios" element={<EnConstruccion vista="Recordatorios" />} />
+      <Route path="panel" element={<PantallaPanel />} />
+      <Route path="recordatorios" element={<PantallaRecordatorios />} />
       <Route path="*" element={<NoExiste />} />
     </Route>
   </Routes>
