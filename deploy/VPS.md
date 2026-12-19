@@ -194,22 +194,74 @@ la parte B).
 
 # Parte B: levantar la aplicación
 
-Requiere que `main` tenga `docker-compose.prod.yml` y `.env.production.example`.
-Los valores exactos del `.env` los define el código; esta sección se completa
-cuando existan.
+Requiere que `main` tenga `docker-compose.prod.yml` (desde la versión `v0.1.0`).
 
 ```bash
 cd /home/deploy/cupos
+git pull --ff-only origin main
 cp .env.production.example .env
-nano .env       # secretos nuevos: openssl rand -base64 32
-docker compose -f docker-compose.prod.yml up -d --build
+```
+
+`.env` tiene tres variables. Cada contraseña se genera con `openssl rand -hex 24`
+(hex y no base64: los caracteres `+ / =` rompen las URL de conexión):
+
+| Variable | Uso |
+|---|---|
+| `POSTGRES_PASSWORD` | Dueño de las tablas (`cupos_admin`): solo migra y carga datos al iniciar |
+| `APP_DB_PASSWORD` | Rol de la API (`cupos_app`): sin permiso para borrar ni modificar el registro de ofertas |
+| `LIMITE_DEMOS_POR_HORA` | Demos nuevas por IP y hora (30) |
+
+Para completarlas sin que las contraseñas aparezcan en pantalla:
+
+```bash
+sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/; s/^APP_DB_PASSWORD=.*/APP_DB_PASSWORD=$(openssl rand -hex 24)/" .env
+chmod 600 .env
+```
+
+> [!CAUTION]
+> **Completa el `.env` antes del primer `up`: después cambiarlo no basta.**
+>
+> PostgreSQL guarda sus datos en el volumen de Docker `cupos_datos_db`, que
+> sobrevive aunque el contenedor se borre o se reconstruya. Solo la **primera vez**,
+> con el volumen vacío, crea los usuarios `cupos_admin` y `cupos_app` con las
+> contraseñas del `.env` (el segundo, en `backend/sql/init/01-rol-app.sh`). Desde ahí
+> las contraseñas viven dentro de la base y en los arranques siguientes el `.env`
+> ya no se lee para eso.
+>
+> Si después cambias una contraseña en `.env`, la API se conecta con la nueva, la
+> base sigue esperando la antigua y la API falla con `password authentication failed`
+> (el sitio responde 502). Para cambiarla de verdad:
+>
+> - **Conservando los datos:** primero dentro de la base, después en `.env`:
+>   ```bash
+>   docker compose -f docker-compose.prod.yml exec db psql -U cupos_admin -d cupos \
+>     -c "alter role cupos_app password '<nueva>'"
+>   # (o cupos_admin para POSTGRES_PASSWORD); luego editar .env y:
+>   docker compose -f docker-compose.prod.yml up -d --force-recreate api
+>   ```
+> - **Empezando de cero** (se pierden las demos creadas; los datos originales se
+>   vuelven a cargar solos): `docker compose -f docker-compose.prod.yml down -v` y
+>   luego `up` de nuevo.
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build --wait
+```
+
+Al iniciar, la API aplica las migraciones y carga los datos originales; si ya
+estaban, no hace nada. Se ve en `docker compose -f docker-compose.prod.yml logs api`:
+
+```
+Migraciones aplicadas: 001_esquema.sql, 002_garantias.sql
+Datos originales cargados
+API escuchando en el puerto 3000 · documentación en /api/docs
 ```
 
 **Verificación:**
 
 ```bash
-docker compose -f docker-compose.prod.yml ps        # api, web y db "running"/"healthy"
-curl -s https://<HOST>/api/salud                    # estado del servicio y la base
+docker compose -f docker-compose.prod.yml ps        # api, web y db "healthy"; db sin puertos publicados
+curl -s https://<HOST>/api/salud                    # {"estado":"ok","base":"ok"}
+curl -s -X POST https://<HOST>/api/demos            # 201 con demoId
 curl -sI https://<HOST>/api/docs/ | head -1         # 200: Swagger
 curl -sI https://<HOST>/ | head -1                  # 200: frontend
 bash deploy/verificar-vps.sh <HOST>                 # todo OK
@@ -222,9 +274,9 @@ de la base:
 
 ```bash
 cd /home/deploy/cupos
-docker compose -f docker-compose.prod.yml exec -T db pg_dump -U <USUARIO_DB> <BASE> > ~/respaldo-$(date +%F-%H%M).sql
+docker compose -f docker-compose.prod.yml exec -T db pg_dump -U cupos_admin cupos > ~/respaldo-$(date +%F-%H%M).sql
 git pull --ff-only origin main
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml up -d --build --wait
 bash deploy/verificar-vps.sh <HOST>
 ```
 

@@ -13,3 +13,6 @@ playwright-report/
 test-results/
 .claude/settings.local.json
 .claude/skills/
+
+# Guía personal de pull requests (no se publica)
+README-PR.md

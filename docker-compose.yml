@@ -1,0 +1,25 @@
+# PostgreSQL para desarrollo y pruebas. La API y el frontend corren con Node.
+# Uso: npm run db:levantar
+name: cupos-dev
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: cupos_admin
+      POSTGRES_DB: cupos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solo_desarrollo}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-solo_desarrollo_app}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - datos_db:/var/lib/postgresql
+      - ./backend/sql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cupos_admin -d cupos"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  datos_db:
