@@ -26,7 +26,9 @@ describe('Marco', () => {
     expect(await screen.findByRole('img', { name: 'UC Christus' })).toBeInTheDocument();
     expect(await screen.findByText('Centro Médico Aurora Providencia (ficticio)')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Demo del challenge No-show. Datos 100 % ficticios.');
-    expect(screen.getByRole('link', { name: 'Documentación de la API' })).toHaveAttribute('href', '/api/docs/');
+    const documentacion = screen.getByRole('link', { name: 'Documentación de la API (se abre en otra pestaña)' });
+    expect(documentacion).toHaveAttribute('href', '/api/docs/');
+    expect(documentacion).toHaveAttribute('target', '_blank');
     expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', `#${screen.getByRole('main').id}`);
   });
 
