@@ -24,3 +24,7 @@ export const diaLargo = (h: HoraLocal | Fecha): string => {
   const f = fechaDe(h);
   return `${diaSemana(f)} ${Number(f.slice(8))} de ${MESES[Number(f.slice(5, 7)) - 1]!}`;
 };
+
+/** Suma minutos a una hora local, sin zonas ni cambios de horario. */
+export const sumarMinutos = (h: HoraLocal, minutos: number): HoraLocal =>
+  new Date(Date.parse(`${h}:00Z`) + minutos * 60_000).toISOString().slice(0, 16);
