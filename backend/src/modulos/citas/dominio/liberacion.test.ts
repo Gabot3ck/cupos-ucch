@@ -9,6 +9,7 @@ describe('R2: liberaCupo', () => {
     ['2026-12-17T08:59', true, 61],
     ['2026-12-17T09:00', true, 60],
     ['2026-12-17T09:01', false, 59],
+    ['2026-12-17T09:30', false, 30], // CA3
   ])('cancelada a las %s → %s (%i min antes)', (canceladaEn, esperado) => {
     expect(liberaCupo('2026-12-17T10:00', canceladaEn)).toBe(esperado);
   });
