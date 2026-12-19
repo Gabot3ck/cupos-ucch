@@ -53,6 +53,32 @@ Las mismas imágenes del VPS se prueban en local con
 GitHub Actions corre tipos, pruebas y la construcción de imágenes en cada pull
 request a `develop` y `main`.
 
+## Rendimiento con 5.000 personas
+
+Medido el 19-12-2026 en un notebook (Intel Core Ultra 7 155U) con PostgreSQL 18 en
+Docker: una demo con 5.000 personas más en la lista de Cardiología y 1.000 citas
+activas de ellas. Se midió la petición completa por HTTP, 20 veces.
+
+| `GET /api/cupos/CIT-0068/candidatos` | Tiempo |
+|---|---|
+| Mediana | 20,3 ms |
+| p95 | 23,1 ms |
+
+La consulta de la lista tarda 0,6 ms; el resto es ordenar, revisar las reglas y
+enviar unas 5.000 personas en JSON. En esta medición PostgreSQL leyó la tabla
+completa en vez de usar un índice, porque la consulta devuelve la mayoría de sus
+filas. Para repetirla:
+
+```bash
+npm run test:integracion -w @cupos/backend # prepara la base de pruebas
+npx tsx backend/scripts/medir-5000.ts
+```
+
+**El problema de fondo no es la velocidad, es la equidad.** Con prioridad
+estricta (R3), mientras sigan llegando personas de prioridad Alta, alguien de
+prioridad Baja puede no ser llamado nunca. La herramienta cumple R3 tal cual y
+muestra los días de espera; cambiar la regla es una decisión clínica, no técnica.
+
 ## Despliegue
 
 VPS **nuevo** en Contabo (Ubuntu 24.04) con Docker, Nginx y Let's Encrypt, sin
