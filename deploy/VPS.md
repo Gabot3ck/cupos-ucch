@@ -200,7 +200,6 @@ Requiere que `main` tenga `docker-compose.prod.yml` (desde la versión `v0.1.0`)
 cd /home/deploy/cupos
 git pull --ff-only origin main
 cp .env.production.example .env
-nano .env
 ```
 
 `.env` tiene tres variables. Cada contraseña se genera con `openssl rand -hex 24`
