@@ -127,7 +127,9 @@ Todo lo demás se rechaza, incluido `agendada` → `llego`. Para quien llega sin
 haber confirmado, la pantalla ofrece «Confirmar y registrar llegada», que hace
 las dos transiciones válidas en una transacción y registra ambas
 **[propuesta]**. `no_asistio` solo se acepta desde la hora de inicio, porque R2
-supone que la hora ya pasó **[propuesta]**.
+supone que la hora ya pasó **[propuesta]**. `llego` solo se acepta desde el día de
+la cita: registrarlo antes por error no se podría deshacer **[propuesta del
+2026-12-19, por confirmar]**.
 
 **R2. Liberación.** Al cancelar, si `inicio - ahora >= 60 min` se crea un cupo.
 Con 60 minutos exactos se libera; con 59, no. El límite mira el momento de la
@@ -293,7 +295,7 @@ Se cuentan horas de box: si la misma hora se libera dos veces, cuenta una.
 - **Recuperación:** recuperados / liberados, con los «en curso» a la vista.
 
 También muestra los motivos de pérdida (inasistencia, cancelación con menos de
-60 minutos y cupo vencido sin recuperar), los motivos de cancelación y el
+60 minutos y cupo vencido sin recuperar; cada hora perdida tiene un solo motivo), los motivos de cancelación y el
 historial de ofertas, con filtros.
 
 **Recordatorios.** Citas futuras `agendada` o `confirmada` del día elegido.

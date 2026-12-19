@@ -1,6 +1,6 @@
 import type { Accion, EstadoCita, HoraLocal } from '@cupos/compartido';
 import { exito, fallo, type ErrorRegla, type Resultado } from '../../../dominio/resultado.js';
-import { aMinutos } from '../../../dominio/tiempo.js';
+import { aMinutos, fechaDe } from '../../../dominio/tiempo.js';
 
 export type CitaEstado = { readonly estado: EstadoCita; readonly inicio: HoraLocal };
 
@@ -26,11 +26,25 @@ const transicionInvalida = (de: EstadoCita, a: EstadoCita): ErrorRegla => {
 /** "2026-12-17T10:00" → "17-12 10:00" */
 const horaLegible = (h: HoraLocal): string => `${h.slice(8, 10)}-${h.slice(5, 7)} ${h.slice(11)}`;
 
+/** "2026-12-17T10:00" → "17-12" */
+const diaLegible = (h: HoraLocal): string => horaLegible(h).slice(0, 5);
+
 const yaComenzo = (cita: CitaEstado, ahora: HoraLocal): boolean => aMinutos(ahora) >= aMinutos(cita.inicio);
 
-/** R1: valida un cambio de estado. `no_asistio` solo se acepta desde la hora de inicio. */
+/**
+ * R1: valida un cambio de estado. `no_asistio` solo se acepta desde la hora de inicio y
+ * `llego`, desde el día de la cita: registrarlo antes por error no se podría deshacer.
+ */
 export const validarCambio = (cita: CitaEstado, a: EstadoCita, ahora: HoraLocal): Resultado<EstadoCita> => {
   if (!TRANSICIONES[cita.estado].includes(a)) return fallo(transicionInvalida(cita.estado, a));
+  if (a === 'llego' && fechaDe(ahora) < fechaDe(cita.inicio)) {
+    return fallo({
+      codigo: 'LLEGADA_ANTES_DEL_DIA',
+      regla: 'R1',
+      mensaje: `Solo se puede registrar la llegada el día de la cita (${diaLegible(cita.inicio)}).`,
+      http: 409,
+    });
+  }
   if (a === 'no_asistio' && !yaComenzo(cita, ahora)) {
     return fallo({
       codigo: 'NO_ASISTIO_ANTES_DE_HORA',
@@ -43,14 +57,15 @@ export const validarCambio = (cita: CitaEstado, a: EstadoCita, ahora: HoraLocal)
 };
 
 /** Transiciones que registra la llegada: quien no había confirmado pasa antes por `confirmada`. */
-export const validarLlegada = (cita: CitaEstado): Resultado<readonly EstadoCita[]> => {
-  if (cita.estado === 'confirmada') return exito(['llego']);
-  if (cita.estado === 'agendada') return exito(['confirmada', 'llego']);
-  return fallo(transicionInvalida(cita.estado, 'llego'));
+export const validarLlegada = (cita: CitaEstado, ahora: HoraLocal): Resultado<readonly EstadoCita[]> => {
+  const porConfirmar = cita.estado === 'agendada';
+  const llegada = validarCambio(porConfirmar ? { ...cita, estado: 'confirmada' } : cita, 'llego', ahora);
+  if (!llegada.ok) return llegada;
+  return exito(porConfirmar ? ['confirmada', 'llego'] : ['llego']);
 };
 
 /** Acciones que la pantalla puede mostrar para una cita a la hora dada. */
 export const accionesPermitidas = (cita: CitaEstado, ahora: HoraLocal): readonly Accion[] => {
   const destinos = TRANSICIONES[cita.estado].filter((a) => validarCambio(cita, a, ahora).ok);
-  return cita.estado === 'agendada' ? [...destinos, 'confirmar_y_llegar'] : destinos;
+  return cita.estado === 'agendada' && validarLlegada(cita, ahora).ok ? [...destinos, 'confirmar_y_llegar'] : destinos;
 };

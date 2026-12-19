@@ -76,7 +76,7 @@ export const registrarLlegada = (
   conTransaccion(pool, async (c) => {
     const cita = await abrirCita(c, demo, citaId, secretariaId);
     if (!cita.ok) return cita;
-    const pasos = validarLlegada(cita.valor);
+    const pasos = validarLlegada(cita.valor, demo.ahora);
     if (!pasos.ok) return pasos;
 
     let actual = cita.valor;
