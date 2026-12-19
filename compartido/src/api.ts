@@ -185,3 +185,22 @@ export const Panel = z.object({
   motivosCancelacion: z.object({ aviso_paciente: Conteo, salud: Conteo, transporte: Conteo, otro: Conteo, sin_informacion: Conteo }),
 });
 export type Panel = z.infer<typeof Panel>;
+
+// Recordatorios
+
+export const Recordatorio = z.object({
+  citaId: z.string(),
+  inicio: HoraLocal,
+  estado: z.enum(['agendada', 'confirmada']),
+  inasistencias90: z.number().int(),
+  enRiesgo: z.boolean(),
+  pacienteId: z.string(),
+  profesionalId: z.string(),
+  box: z.string(),
+  especialidad: z.string(),
+  motivo: z.string().meta({ description: 'Por qué conviene recordar esta cita' }),
+});
+export type Recordatorio = z.infer<typeof Recordatorio>;
+
+export const ListaRecordatorios = z.object({ fecha: Fecha, recordatorios: z.array(Recordatorio) });
+export type ListaRecordatorios = z.infer<typeof ListaRecordatorios>;
