@@ -1,1 +1,41 @@
 @import "tailwindcss";
+@import "@fontsource-variable/montserrat";
+
+/* Colores de la reserva de horas de UC Christus. El azul no alcanza contraste AA
+   en texto pequeño sobre blanco: solo para íconos, bordes y foco. */
+@theme {
+  --font-sans: "Montserrat Variable", "Segoe UI", system-ui, sans-serif;
+  --color-morado: #671e75;
+  --color-morado-2: #823690;
+  --color-azul: #307fe2;
+  --color-lila: #d1c4e9;
+  --color-violeta: #5b2e91;
+  --color-halo: #f2eff6;
+  --color-gris: #eeeeee;
+  --color-gris-2: #e9e9e9;
+  --color-gris-3: #d9d9d9;
+  --color-linea: #c5c5c5;
+  --color-texto: #373737;
+  --color-texto-2: #5f5f5f;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-texto;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-azul);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

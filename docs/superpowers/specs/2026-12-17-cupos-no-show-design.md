@@ -306,7 +306,25 @@ confirmar o cancelar.
 **Transversal:** WCAG 2.1 AA, uso completo con teclado, objetivos de 44 px,
 móvil primero, estados de carga y error, y diálogo con motivo al cancelar.
 `lang="es-CL"`, título por vista y `noindex`: es una herramienta interna, sin
-SEO. El estilo visual se define con el usuario antes de construir pantallas.
+SEO.
+
+**Estilo visual (decidido con el usuario el 2026-12-19).** Colores iguales a los
+de la reserva de horas de UC Christus, medidos en su captura, con Montserrat y
+el logo que entregó el usuario:
+
+| Uso | Color |
+|---|---|
+| Morado principal, morado secundario | `#671E75`, `#823690` |
+| Azul de íconos, bordes y foco | `#307FE2` |
+| Lila, texto sobre lila, fondo suave | `#D1C4E9`, `#5B2E91`, `#F2EFF6` |
+| Grises de paneles y campos | `#EEEEEE`, `#E9E9E9`, `#D9D9D9` |
+| Línea, texto, texto secundario | `#C5C5C5`, `#373737`, `#5F5F5F` |
+
+El azul sobre blanco no llega al contraste AA en texto pequeño: se usa solo en
+íconos, bordes y foco. La pantalla Cupos sigue la opción «Lista y ficha»: cupos
+a la izquierda y, a la derecha, la persona que corresponde destacada en morado
+sobre la lista de espera completa. El pie indica que es una demo del challenge
+con datos ficticios.
 
 ## 9. Pruebas
 
