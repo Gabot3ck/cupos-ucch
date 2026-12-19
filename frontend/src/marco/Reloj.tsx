@@ -32,7 +32,7 @@ export const Reloj = () => {
 
   return (
     <>
-      <button type="button" onClick={abrir} className="flex min-h-11 items-center gap-2 rounded px-2 font-semibold text-morado hover:bg-halo">
+      <button type="button" onClick={abrir} className="-ml-2 flex min-h-11 items-center gap-2 rounded px-2 font-semibold text-morado hover:bg-halo">
         <Icono nombre="reloj" className="size-5 text-azul" />
         <span>
           <span className="font-normal text-texto">Hora simulada </span>

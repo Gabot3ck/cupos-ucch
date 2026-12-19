@@ -10,7 +10,7 @@ import { DEMO } from './api-falsa';
 
 const Ubicacion = () => {
   const { pathname, search } = useLocation();
-  return <output data-testid="ubicacion">{pathname + search}</output>;
+  return <span data-testid="ubicacion">{pathname + search}</span>;
 };
 
 /** Monta con consultas y router, sin demo. */

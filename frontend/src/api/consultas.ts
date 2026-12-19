@@ -1,4 +1,5 @@
-import { QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
+import { QueryClient, queryOptions, useMutation, useQuery, useQueryClient, type MutateOptions } from '@tanstack/react-query';
 import type {
   Agenda,
   CambioEstado,
@@ -78,10 +79,24 @@ type Sesion = { readonly demoId: string; readonly secretariaId: string };
 const usarEscritura = <V, R>(enviar: (valor: V, sesion: Sesion) => Promise<R>) => {
   const { demoId, secretariaId } = usarDemo();
   const cliente = useQueryClient();
-  return useMutation({
+  const enVuelo = useRef(false);
+  const mutacion = useMutation({
     mutationFn: (valor: V) => enviar(valor, { demoId, secretariaId }),
-    onSettled: () => cliente.invalidateQueries({ queryKey: [demoId] }),
+    onSettled: async (_datos, error) => {
+      const refresco = cliente.invalidateQueries({ queryKey: [demoId] });
+      // Sin conexión el refresco tampoco llegará: se informa el error de inmediato.
+      if (!(esErrorDeApi(error) && error.codigo === 'SIN_CONEXION')) await refresco;
+      enVuelo.current = false;
+    },
   });
+  /** Ignora el segundo clic, que puede llegar antes de que el botón se vea desactivado. */
+  const enviarUna = mutacion.mutate as (valor: V, opciones?: MutateOptions<R, Error, V>) => void;
+  const mutate: typeof enviarUna = (valor, opciones) => {
+    if (enVuelo.current) return;
+    enVuelo.current = true;
+    enviarUna(valor, opciones);
+  };
+  return { ...mutacion, mutate };
 };
 
 export const usarCambiarEstado = () =>

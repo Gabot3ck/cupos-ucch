@@ -25,6 +25,12 @@ export const diaLargo = (h: HoraLocal | Fecha): string => {
   return `${diaSemana(f)} ${Number(f.slice(8))} de ${MESES[Number(f.slice(5, 7)) - 1]!}`;
 };
 
+/** "28-11" */
+export const diaMes = (f: Fecha): string => `${f.slice(8, 10)}-${f.slice(5, 7)}`;
+
+/** Días completos entre dos fechas. */
+export const diasEntre = (desde: Fecha, hasta: Fecha): number => Math.round((Date.parse(hasta) - Date.parse(desde)) / 86_400_000);
+
 /** Suma minutos a una hora local, sin zonas ni cambios de horario. */
 export const sumarMinutos = (h: HoraLocal, minutos: number): HoraLocal =>
   new Date(Date.parse(`${h}:00Z`) + minutos * 60_000).toISOString().slice(0, 16);

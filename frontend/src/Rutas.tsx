@@ -1,6 +1,7 @@
 import { Link, Navigate, Route, Routes } from 'react-router';
 import { usarTitulo } from './comun/titulo';
 import { Marco } from './marco/Marco';
+import { PantallaCupos } from './pantallas/cupos/PantallaCupos';
 
 const EnConstruccion = ({ vista }: { vista: string }) => {
   usarTitulo(vista);
@@ -30,7 +31,7 @@ export const Rutas = () => (
     <Route element={<Marco />}>
       <Route index element={<Navigate to="/agenda" replace />} />
       <Route path="agenda" element={<EnConstruccion vista="Agenda" />} />
-      <Route path="cupos/:cupoId?" element={<EnConstruccion vista="Cupos" />} />
+      <Route path="cupos/:cupoId?" element={<PantallaCupos />} />
       <Route path="panel" element={<EnConstruccion vista="Panel" />} />
       <Route path="recordatorios" element={<EnConstruccion vista="Recordatorios" />} />
       <Route path="*" element={<NoExiste />} />

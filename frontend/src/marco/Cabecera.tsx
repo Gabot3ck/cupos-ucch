@@ -38,7 +38,7 @@ const Secretaria = () => {
   const secretarias = usarCatalogos().data?.secretarias ?? [{ id: secretariaId, nombre: secretariaId }];
   return (
     <label className="flex items-center gap-2">
-      Secretaria
+      <span className="max-sm:sr-only">Secretaria</span>
       <select
         value={secretariaId}
         onChange={(e) => elegirSecretaria(e.target.value)}
