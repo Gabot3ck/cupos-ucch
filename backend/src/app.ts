@@ -13,6 +13,8 @@ import { rutasCatalogos } from './modulos/catalogos/rutas.js';
 import { rutasCitas } from './modulos/citas/rutas.js';
 import { rutasCupos } from './modulos/cupos/rutas.js';
 import { rutasOfertas } from './modulos/ofertas/rutas.js';
+import { rutasPanel } from './modulos/panel/rutas.js';
+import { rutasRecordatorios } from './modulos/recordatorios/rutas.js';
 
 z.config(z.locales.es());
 
@@ -34,6 +36,8 @@ export const crearApp = ({ pool, config }: Dependencias): express.Express => {
   rutasCitas(ctx);
   rutasCupos(ctx);
   rutasOfertas(ctx);
+  rutasPanel(ctx);
+  rutasRecordatorios(ctx);
 
   const documento = generarDocumento(registro);
   app.get('/api/openapi.json', (_req, res) => {

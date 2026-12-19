@@ -161,3 +161,46 @@ export type FiltroOfertas = z.infer<typeof FiltroOfertas>;
 
 export const ListaOfertas = z.object({ ofertas: z.array(OfertaHistorial) });
 export type ListaOfertas = z.infer<typeof ListaOfertas>;
+
+// Panel de la jefa
+
+export const ConsultaPanel = z.object({ desde: Fecha.optional(), hasta: Fecha.optional() });
+export type ConsultaPanel = z.infer<typeof ConsultaPanel>;
+
+const Conteo = z.number().int();
+
+export const Panel = z.object({
+  desde: Fecha,
+  hasta: Fecha,
+  liberados: Conteo.meta({ description: 'Horas de box con al menos un cupo; la misma hora cuenta una vez' }),
+  recuperados: Conteo.meta({ description: 'Horas liberadas que hoy tienen una cita nueva no cancelada' }),
+  enCurso: Conteo.meta({ description: 'Horas liberadas, sin recuperar y que aún no comienzan' }),
+  perdidos: Conteo.meta({ description: 'Horas liberadas que comenzaron sin recuperarse' }),
+  recuperacion: z.number().nullable().meta({ description: 'recuperados / liberados, de 0 a 1; null si no hay liberados' }),
+  motivosPerdida: z.object({
+    inasistencias: Conteo,
+    cancelacionesTardias: Conteo.meta({ description: 'Canceladas con menos de 60 minutos: no liberan cupo' }),
+    vencidosSinRecuperar: Conteo.meta({ description: 'Perdidos sin contar los de cancelación tardía: un motivo por hora' }),
+  }),
+  motivosCancelacion: z.object({ aviso_paciente: Conteo, salud: Conteo, transporte: Conteo, otro: Conteo, sin_informacion: Conteo }),
+});
+export type Panel = z.infer<typeof Panel>;
+
+// Recordatorios
+
+export const Recordatorio = z.object({
+  citaId: z.string(),
+  inicio: HoraLocal,
+  estado: z.enum(['agendada', 'confirmada']),
+  inasistencias90: z.number().int(),
+  enRiesgo: z.boolean(),
+  pacienteId: z.string(),
+  profesionalId: z.string(),
+  box: z.string(),
+  especialidad: z.string(),
+  motivo: z.string().meta({ description: 'Por qué conviene recordar esta cita' }),
+});
+export type Recordatorio = z.infer<typeof Recordatorio>;
+
+export const ListaRecordatorios = z.object({ fecha: Fecha, recordatorios: z.array(Recordatorio) });
+export type ListaRecordatorios = z.infer<typeof ListaRecordatorios>;

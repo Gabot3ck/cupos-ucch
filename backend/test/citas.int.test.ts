@@ -48,7 +48,7 @@ describe('GET /api/agenda', () => {
       pacienteId: 'PAC-200',
       estado: 'confirmada',
       riesgo: { enRiesgo: false, inasistencias90: 0 },
-      acciones: ['llego', 'cancelada'],
+      acciones: ['cancelada'], // la llegada se registra el día de la cita
       cupoOrigenId: null,
     });
   });
@@ -144,10 +144,15 @@ describe('POST /api/citas/:id/estado', () => {
 });
 
 describe('POST /api/citas/:id/llegada', () => {
+  const demoEl17 = async () => {
+    const d = await nuevaDemo(app);
+    await d.put('/api/reloj', { ahora: '2026-12-17T08:00' }).expect(200);
+    return d;
+  };
   const primeraEn = async (d: ClienteDemo, estado: string) => (await agenda(d, '2026-12-17')).find((c) => c.estado === estado)!.citaId;
 
   it('desde agendada confirma y registra la llegada, con las dos transiciones', async () => {
-    const d = await nuevaDemo(app);
+    const d = await demoEl17();
     const id = await primeraEn(d, 'agendada');
     const r = await d.post(`/api/citas/${id}/llegada`, SEC).expect(200);
     expect(r.body.cita).toMatchObject({ citaId: id, estado: 'llego', acciones: ['atendida'] });
@@ -158,9 +163,17 @@ describe('POST /api/citas/:id/llegada', () => {
   });
 
   it('desde confirmada registra una sola transición', async () => {
-    const d = await nuevaDemo(app);
+    const d = await demoEl17();
     await d.post('/api/citas/CIT-0068/llegada', SEC).expect(200);
     expect(await cambios(d, 'CIT-0068')).toMatchObject([{ de: 'confirmada', a: 'llego' }]);
+  });
+
+  it('antes del día de la cita se rechaza y la cita no cambia', async () => {
+    const d = await nuevaDemo(app); // 16-12 12:00; CIT-0068 es el 17-12
+    const r = await d.post('/api/citas/CIT-0068/llegada', SEC).expect(409);
+    expect(r.body).toMatchObject({ codigo: 'LLEGADA_ANTES_DEL_DIA', regla: 'R1' });
+    expect((await citaDe(d, '2026-12-17', 'CIT-0068')).estado).toBe('confirmada');
+    expect(await cambios(d, 'CIT-0068')).toEqual([]);
   });
 
   it('rechaza una cita atendida, una inexistente y una secretaria inexistente', async () => {
