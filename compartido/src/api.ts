@@ -161,3 +161,27 @@ export type FiltroOfertas = z.infer<typeof FiltroOfertas>;
 
 export const ListaOfertas = z.object({ ofertas: z.array(OfertaHistorial) });
 export type ListaOfertas = z.infer<typeof ListaOfertas>;
+
+// Panel de la jefa
+
+export const ConsultaPanel = z.object({ desde: Fecha.optional(), hasta: Fecha.optional() });
+export type ConsultaPanel = z.infer<typeof ConsultaPanel>;
+
+const Conteo = z.number().int();
+
+export const Panel = z.object({
+  desde: Fecha,
+  hasta: Fecha,
+  liberados: Conteo.meta({ description: 'Horas de box con al menos un cupo; la misma hora cuenta una vez' }),
+  recuperados: Conteo.meta({ description: 'Horas liberadas que hoy tienen una cita nueva no cancelada' }),
+  enCurso: Conteo.meta({ description: 'Horas liberadas, sin recuperar y que aún no comienzan' }),
+  perdidos: Conteo.meta({ description: 'Horas liberadas que comenzaron sin recuperarse' }),
+  recuperacion: z.number().nullable().meta({ description: 'recuperados / liberados, de 0 a 1; null si no hay liberados' }),
+  motivosPerdida: z.object({
+    inasistencias: Conteo,
+    cancelacionesTardias: Conteo.meta({ description: 'Canceladas con menos de 60 minutos: no liberan cupo' }),
+    vencidosSinRecuperar: Conteo,
+  }),
+  motivosCancelacion: z.object({ aviso_paciente: Conteo, salud: Conteo, transporte: Conteo, otro: Conteo, sin_informacion: Conteo }),
+});
+export type Panel = z.infer<typeof Panel>;
