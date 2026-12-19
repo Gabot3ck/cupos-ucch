@@ -128,8 +128,8 @@ haber confirmado, la pantalla ofrece «Confirmar y registrar llegada», que hace
 las dos transiciones válidas en una transacción y registra ambas
 **[propuesta]**. `no_asistio` solo se acepta desde la hora de inicio, porque R2
 supone que la hora ya pasó **[propuesta]**. `llego` solo se acepta desde el día de
-la cita: registrarlo antes por error no se podría deshacer **[propuesta del
-2026-12-19, por confirmar]**.
+la cita: registrarlo antes por error no se podría deshacer **[propuesta,
+aprobada por el usuario el 2026-12-19]**.
 
 **R2. Liberación.** Al cancelar, si `inicio - ahora >= 60 min` se crea un cupo.
 Con 60 minutos exactos se libera; con 59, no. El límite mira el momento de la
