@@ -35,18 +35,28 @@ export const contarInasistencias = async (c: Consulta, demoId: string, r: Rango)
     )
   ).rows[0]!.n;
 
-/** Cancelaciones registradas por motivo; `tardias` son las que no liberaron cupo (R2). */
+/** Horas de las citas canceladas sin margen: no liberaron cupo (R2). */
+export const horasCanceladasTarde = async (c: Consulta, demoId: string, r: Rango): Promise<readonly HoraBox[]> =>
+  (
+    await c.query<HoraBox>(
+      `select c.box, c.inicio
+       from cambios_estado x join citas c on c.demo_id = x.demo_id and c.cita_id = x.cita_id
+       where x.demo_id = $1 and x.a = 'cancelada' and c.inicio >= $2::date and c.inicio < $3::date + 1
+         and not exists (select 1 from cupos k where k.demo_id = x.demo_id and k.cita_id = x.cita_id)`,
+      [demoId, r.desde, r.hasta],
+    )
+  ).rows;
+
+/** Cancelaciones registradas, por motivo. */
 export const cancelacionesPorMotivo = async (
   c: Consulta,
   demoId: string,
   r: Rango,
-): Promise<readonly { readonly motivo: MotivoRegistrado; readonly total: number; readonly tardias: number }[]> =>
+): Promise<readonly { readonly motivo: MotivoRegistrado; readonly total: number }[]> =>
   (
-    await c.query<{ motivo: MotivoRegistrado; total: number; tardias: number }>(
-      `select x.motivo, count(*)::int as total, (count(*) filter (where k.cita_id is null))::int as tardias
-       from cambios_estado x
-       join citas c on c.demo_id = x.demo_id and c.cita_id = x.cita_id
-       left join cupos k on k.demo_id = x.demo_id and k.cita_id = x.cita_id
+    await c.query<{ motivo: MotivoRegistrado; total: number }>(
+      `select x.motivo, count(*)::int as total
+       from cambios_estado x join citas c on c.demo_id = x.demo_id and c.cita_id = x.cita_id
        where x.demo_id = $1 and x.a = 'cancelada' and c.inicio >= $2::date and c.inicio < $3::date + 1
        group by x.motivo`,
       [demoId, r.desde, r.hasta],

@@ -8,6 +8,8 @@ export type Indicadores = {
   readonly recuperados: number;
   readonly enCurso: number;
   readonly perdidos: number;
+  /** Horas perdidas sin una cancelación tardía: así cada hora perdida tiene un solo motivo. */
+  readonly vencidosSinRecuperar: number;
   /** Recuperados sobre liberados, con 4 decimales; null si no hay liberados. */
   readonly recuperacion: number | null;
 };
@@ -20,6 +22,8 @@ export const calcularIndicadores = (e: {
   readonly horasLiberadas: readonly HoraBox[];
   /** Citas no canceladas que nacieron de un cupo. */
   readonly citasNuevasActivas: readonly HoraBox[];
+  /** Citas canceladas sin margen para liberar cupo (R2). */
+  readonly canceladasTarde: readonly HoraBox[];
   readonly ahora: HoraLocal;
 }): Indicadores => {
   const horas = [...new Map(e.horasLiberadas.map((h) => [clave(h), h])).values()];
@@ -28,12 +32,14 @@ export const calcularIndicadores = (e: {
 
   const liberados = horas.length;
   const recuperados = liberados - sinRecuperar.length;
-  const enCurso = sinRecuperar.filter((h) => aMinutos(e.ahora) < aMinutos(h.inicio)).length;
+  const perdidas = sinRecuperar.filter((h) => aMinutos(e.ahora) >= aMinutos(h.inicio));
+  const tardias = new Set(e.canceladasTarde.map(clave));
   return {
     liberados,
     recuperados,
-    enCurso,
-    perdidos: sinRecuperar.length - enCurso,
+    enCurso: sinRecuperar.length - perdidas.length,
+    perdidos: perdidas.length,
+    vencidosSinRecuperar: perdidas.filter((h) => !tardias.has(clave(h))).length,
     recuperacion: liberados === 0 ? null : Math.round((recuperados / liberados) * 10_000) / 10_000,
   };
 };

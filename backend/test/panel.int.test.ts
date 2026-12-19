@@ -53,6 +53,23 @@ describe('GET /api/panel', () => {
     });
   });
 
+  it('si la cita recuperada se cancela tarde, la hora perdida tiene un solo motivo', async () => {
+    const d = await nuevaDemo(app);
+    await cancelar(d, 'CIT-0068', 'salud');
+    const { oferta } = (await d.post('/api/cupos/CIT-0068/ofertas', { secretariaId: 'SEC-01', pacienteEsperado: 'PAC-022' }).expect(201)).body;
+    await d.post(`/api/ofertas/${oferta.ofertaId}/respuesta`, { respuesta: 'acepta', secretariaId: 'SEC-01' }).expect(200);
+    await d.put('/api/reloj', { ahora: '2026-12-17T09:30' }).expect(200);
+    await cancelar(d, 'CIT-1001', 'transporte');
+    await d.put('/api/reloj', { ahora: '2026-12-18T18:00' }).expect(200);
+    // Las 5 horas iniciales vencen y la de CIT-0068 se pierde por la cancelación tardía.
+    expect(await panel(d)).toMatchObject({
+      liberados: 6,
+      recuperados: 0,
+      perdidos: 6,
+      motivosPerdida: { cancelacionesTardias: 1, vencidosSinRecuperar: 5 },
+    });
+  });
+
   it('filtra por la fecha de la cita, con ambos días incluidos', async () => {
     const d = await nuevaDemo(app);
     await cancelar(d, 'CIT-0068', 'salud');

@@ -2,7 +2,7 @@ import type pg from 'pg';
 import type { ConsultaPanel, MotivoRegistrado, Panel } from '@cupos/compartido';
 import { exito, fallo, type Resultado } from '../../dominio/resultado.js';
 import type { DemoActual } from '../../http/openapi.js';
-import { cancelacionesPorMotivo, citasNuevasActivas, contarInasistencias, horasLiberadas } from './datos.js';
+import { cancelacionesPorMotivo, citasNuevasActivas, contarInasistencias, horasCanceladasTarde, horasLiberadas } from './datos.js';
 import { calcularIndicadores } from './dominio/indicadores.js';
 
 /** Días que cubre la agenda del challenge. */
@@ -21,21 +21,27 @@ export const verPanel = async (pool: pg.Pool, demo: DemoActual, consulta: Consul
     });
   }
   const rango = { desde, hasta };
-  const [liberadas, nuevas, inasistencias, cancelaciones] = await Promise.all([
+  const [liberadas, nuevas, canceladasTarde, inasistencias, cancelaciones] = await Promise.all([
     horasLiberadas(pool, demo.id, rango),
     citasNuevasActivas(pool, demo.id, rango),
+    horasCanceladasTarde(pool, demo.id, rango),
     contarInasistencias(pool, demo.id, rango),
     cancelacionesPorMotivo(pool, demo.id, rango),
   ]);
-  const indicadores = calcularIndicadores({ horasLiberadas: liberadas, citasNuevasActivas: nuevas, ahora: demo.ahora });
+  const { vencidosSinRecuperar, ...indicadores } = calcularIndicadores({
+    horasLiberadas: liberadas,
+    citasNuevasActivas: nuevas,
+    canceladasTarde,
+    ahora: demo.ahora,
+  });
   const totalDe = (motivo: MotivoRegistrado) => cancelaciones.find((x) => x.motivo === motivo)?.total ?? 0;
   return exito({
     ...rango,
     ...indicadores,
     motivosPerdida: {
       inasistencias,
-      cancelacionesTardias: cancelaciones.reduce((n, x) => n + x.tardias, 0),
-      vencidosSinRecuperar: indicadores.perdidos,
+      cancelacionesTardias: canceladasTarde.length,
+      vencidosSinRecuperar,
     },
     motivosCancelacion: {
       aviso_paciente: totalDe('aviso_paciente'),

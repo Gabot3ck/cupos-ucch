@@ -180,7 +180,7 @@ export const Panel = z.object({
   motivosPerdida: z.object({
     inasistencias: Conteo,
     cancelacionesTardias: Conteo.meta({ description: 'Canceladas con menos de 60 minutos: no liberan cupo' }),
-    vencidosSinRecuperar: Conteo,
+    vencidosSinRecuperar: Conteo.meta({ description: 'Perdidos sin contar los de cancelación tardía: un motivo por hora' }),
   }),
   motivosCancelacion: z.object({ aviso_paciente: Conteo, salud: Conteo, transporte: Conteo, otro: Conteo, sin_informacion: Conteo }),
 });
