@@ -10,6 +10,7 @@ import { rutasSalud } from './modulos/salud/rutas.js';
 import { rutasDemos } from './modulos/demos/rutas.js';
 import { rutasReloj } from './modulos/reloj/rutas.js';
 import { rutasCatalogos } from './modulos/catalogos/rutas.js';
+import { rutasCitas } from './modulos/citas/rutas.js';
 
 z.config(z.locales.es());
 
@@ -28,6 +29,7 @@ export const crearApp = ({ pool, config }: Dependencias): express.Express => {
   rutasDemos(ctx, config.limiteDemosPorHora);
   rutasReloj(ctx);
   rutasCatalogos(ctx);
+  rutasCitas(ctx);
 
   const documento = generarDocumento(registro);
   app.get('/api/openapi.json', (_req, res) => {

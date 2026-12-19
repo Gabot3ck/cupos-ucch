@@ -1,11 +1,8 @@
-import type { EstadoCita, HoraLocal } from '@cupos/compartido';
+import type { Accion, EstadoCita, HoraLocal } from '@cupos/compartido';
 import { exito, fallo, type ErrorRegla, type Resultado } from '../../../dominio/resultado.js';
 import { aMinutos } from '../../../dominio/tiempo.js';
 
 export type CitaEstado = { readonly estado: EstadoCita; readonly inicio: HoraLocal };
-
-/** Lo que la pantalla puede ofrecer: un destino de R1 o el atajo de confirmar y registrar la llegada. */
-export type Accion = EstadoCita | 'confirmar_y_llegar';
 
 /** R1: destinos válidos desde cada estado. Todo lo demás se rechaza. */
 const TRANSICIONES: Record<EstadoCita, readonly EstadoCita[]> = {
