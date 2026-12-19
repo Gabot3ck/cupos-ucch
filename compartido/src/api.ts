@@ -1,6 +1,6 @@
 // Esquemas de peticiones y respuestas de cada ruta de la API.
 import { z } from 'zod';
-import { Accion, EstadoCita, Fecha, HoraLocal, MotivoCancelacion } from './comunes.js';
+import { Accion, EstadoCita, EstadoCupo, Fecha, HoraLocal, MotivoCancelacion, Prioridad, Respuesta } from './comunes.js';
 
 // Demos y reloj
 
@@ -72,3 +72,92 @@ export type Llegada = z.infer<typeof Llegada>;
 
 export const LlegadaHecha = z.object({ cita: CitaAgenda });
 export type LlegadaHecha = z.infer<typeof LlegadaHecha>;
+
+// Cupos y ofertas
+
+export const CupoResumen = z.object({
+  cupoId: z.string().meta({ description: 'Identificador de la cita cancelada que liberó el cupo' }),
+  inicio: HoraLocal,
+  fin: HoraLocal,
+  box: z.string(),
+  profesionalId: z.string(),
+  especialidadCodigo: z.number().int(),
+  especialidad: z.string(),
+  centroId: z.string(),
+  liberadoEn: HoraLocal,
+  estado: EstadoCupo,
+  ofertaAbierta: z.object({ ofertaId: z.string(), pacienteId: z.string() }).nullable(),
+});
+export type CupoResumen = z.infer<typeof CupoResumen>;
+
+export const ListaCupos = z.object({ cupos: z.array(CupoResumen) });
+export type ListaCupos = z.infer<typeof ListaCupos>;
+
+export const EstadoOferta = z.enum(['pendiente', ...Respuesta.options, 'sin_efecto']);
+export type EstadoOferta = z.infer<typeof EstadoOferta>;
+
+export const OfertaHistorial = z.object({
+  ofertaId: z.uuid(),
+  cupoId: z.string(),
+  pacienteId: z.string(),
+  secretariaId: z.string(),
+  creadaSim: HoraLocal,
+  creadaReal: z.string().meta({ description: 'Hora real, ISO 8601 en UTC' }),
+  respuesta: Respuesta.nullable(),
+  respondidaSim: HoraLocal.nullable(),
+  respondidaPor: z.string().nullable(),
+  estado: EstadoOferta.meta({ description: 'sin_efecto: la persona aceptó otro cupo antes de responder' }),
+});
+export type OfertaHistorial = z.infer<typeof OfertaHistorial>;
+
+const PersonaEnEspera = z.object({
+  pacienteId: z.string(),
+  especialidadCodigo: z.number().int(),
+  prioridad: Prioridad,
+  fechaIngreso: Fecha,
+  centroId: z.string(),
+});
+
+export const CandidatosCupo = z.object({
+  cupo: CupoResumen,
+  elegibles: z.array(
+    PersonaEnEspera.extend({ posicion: z.number().int(), diasEsperando: z.number().int(), otraOfertaAbierta: z.boolean() }),
+  ),
+  saltados: z.array(
+    PersonaEnEspera.extend({ motivo: z.enum(['otro_centro', 'cita_a_esa_hora', 'ya_ofrecido']), citaConflicto: z.string().nullable() }),
+  ),
+  explicacion: z.string().nullable().meta({ description: 'Por qué corresponde a la primera persona' }),
+  ofertas: z.array(OfertaHistorial),
+});
+export type CandidatosCupo = z.infer<typeof CandidatosCupo>;
+
+export const NuevaOferta = z.object({
+  secretariaId: z.string().min(1),
+  pacienteEsperado: z.string().min(1).meta({ description: 'A quién muestra la pantalla; si la lista cambió, responde 409' }),
+});
+export type NuevaOferta = z.infer<typeof NuevaOferta>;
+
+export const OfertaCreada = z.object({ oferta: OfertaHistorial });
+export type OfertaCreada = z.infer<typeof OfertaCreada>;
+
+export const ParamOferta = z.object({ id: z.uuid() });
+
+export const NuevaRespuesta = z.object({ respuesta: Respuesta, secretariaId: z.string().min(1) });
+export type NuevaRespuesta = z.infer<typeof NuevaRespuesta>;
+
+export const RespuestaRegistrada = z.object({
+  oferta: OfertaHistorial,
+  siguienteOferta: OfertaHistorial.nullable(),
+  citaCreada: z.string().nullable(),
+});
+export type RespuestaRegistrada = z.infer<typeof RespuestaRegistrada>;
+
+export const FiltroOfertas = z.object({
+  cupoId: z.string().optional(),
+  pacienteId: z.string().optional(),
+  respuesta: Respuesta.optional(),
+});
+export type FiltroOfertas = z.infer<typeof FiltroOfertas>;
+
+export const ListaOfertas = z.object({ ofertas: z.array(OfertaHistorial) });
+export type ListaOfertas = z.infer<typeof ListaOfertas>;

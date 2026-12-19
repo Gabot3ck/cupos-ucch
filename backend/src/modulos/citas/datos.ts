@@ -58,21 +58,27 @@ export const fechasNoAsistio = async (
 };
 
 export type Transicion = {
-  readonly de: EstadoCita;
+  /** null cuando la cita nace con este estado. */
+  readonly de: EstadoCita | null;
   readonly a: EstadoCita;
   readonly motivo: MotivoCancelacion | null;
   readonly secretariaId: string;
   readonly enSim: HoraLocal;
 };
 
-/** Cambia el estado de la cita y lo deja en el registro permanente. */
-export const registrarTransicion = async (c: Consulta, demoId: string, citaId: string, t: Transicion): Promise<void> => {
-  await c.query('update citas set estado = $3 where demo_id = $1 and cita_id = $2', [demoId, citaId, t.a]);
+/** Agrega un cambio de estado al registro permanente. */
+export const insertarCambioEstado = async (c: Consulta, demoId: string, citaId: string, t: Transicion): Promise<void> => {
   await c.query(
     `insert into cambios_estado (demo_id, cita_id, de, a, motivo, secretaria_id, en_sim)
      values ($1, $2, $3, $4, $5, $6, $7)`,
     [demoId, citaId, t.de, t.a, t.motivo, t.secretariaId, t.enSim],
   );
+};
+
+/** Cambia el estado de la cita y lo deja en el registro permanente. */
+export const registrarTransicion = async (c: Consulta, demoId: string, citaId: string, t: Transicion): Promise<void> => {
+  await c.query('update citas set estado = $3 where demo_id = $1 and cita_id = $2', [demoId, citaId, t.a]);
+  await insertarCambioEstado(c, demoId, citaId, t);
 };
 
 export const insertarCupo = async (c: Consulta, demoId: string, citaId: string, liberadoEn: HoraLocal): Promise<void> => {
