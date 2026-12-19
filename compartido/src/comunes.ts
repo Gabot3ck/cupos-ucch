@@ -24,6 +24,10 @@ export type Fecha = z.infer<typeof Fecha>;
 export const EstadoCita = z.enum(['agendada', 'confirmada', 'llego', 'atendida', 'cancelada', 'no_asistio']);
 export type EstadoCita = z.infer<typeof EstadoCita>;
 
+/** Lo que la pantalla puede ofrecer: un destino de R1 o el atajo de confirmar y registrar la llegada. */
+export const Accion = z.enum([...EstadoCita.options, 'confirmar_y_llegar']);
+export type Accion = z.infer<typeof Accion>;
+
 export const MotivoCancelacion = z.enum(['aviso_paciente', 'salud', 'transporte', 'otro']);
 export type MotivoCancelacion = z.infer<typeof MotivoCancelacion>;
 

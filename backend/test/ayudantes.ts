@@ -85,3 +85,19 @@ export const configPrueba = (cambios: Partial<Config> = {}): Config => ({
 
 /** App de Express conectada a la base de pruebas con el rol de la app. */
 export const appPrueba = (cambios: Partial<Config> = {}) => crearApp({ pool: poolPrueba(), config: configPrueba(cambios) });
+
+import request from 'supertest';
+
+/** Cliente de la API dentro de una demo: agrega la cabecera X-Demo-Id a cada petición. */
+export const clienteDe = (app: ReturnType<typeof appPrueba>, demoId: string) => ({
+  demoId,
+  get: (ruta: string) => request(app).get(ruta).set('X-Demo-Id', demoId),
+  post: (ruta: string, cuerpo: object) => request(app).post(ruta).set('X-Demo-Id', demoId).send(cuerpo),
+  put: (ruta: string, cuerpo: object) => request(app).put(ruta).set('X-Demo-Id', demoId).send(cuerpo),
+});
+
+/** Crea una demo con los datos reales y devuelve su cliente. */
+export const nuevaDemo = async (app: ReturnType<typeof appPrueba>) =>
+  clienteDe(app, (await request(app).post('/api/demos').expect(201)).body.demoId as string);
+
+export type ClienteDemo = ReturnType<typeof clienteDe>;
