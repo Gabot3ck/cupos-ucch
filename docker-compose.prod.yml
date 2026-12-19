@@ -1,0 +1,49 @@
+# Producción (VPS). Contrato con el servidor en deploy/VPS.md.
+# Uso: docker compose -f docker-compose.prod.yml up -d --build
+name: cupos
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cupos_admin
+      POSTGRES_DB: cupos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Falta APP_DB_PASSWORD en .env}
+    volumes:
+      - datos_db:/var/lib/postgresql
+      - ./backend/sql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cupos_admin -d cupos"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Sin puertos publicados: solo la red interna de Docker
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://cupos_app:${APP_DB_PASSWORD}@db:5432/cupos
+      DATABASE_URL_ADMIN: postgres://cupos_admin:${POSTGRES_PASSWORD}@db:5432/cupos
+      LIMITE_DEMOS_POR_HORA: ${LIMITE_DEMOS_POR_HORA:-30}
+      CONFIAR_EN_PROXY: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  datos_db:

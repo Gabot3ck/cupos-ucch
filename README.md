@@ -25,6 +25,34 @@ Tailwind 4, Vitest, Playwright. Documentación de la API con Swagger en `/api/do
 Monorepo con npm workspaces: `backend/` (API independiente), `frontend/`,
 `compartido/` (esquemas y tipos) y `e2e/`.
 
+## Levantar en local
+
+Requisitos: Node 26.15.1 (`.nvmrc`) y Docker Desktop.
+
+```bash
+npm install
+npm run db:levantar                    # PostgreSQL en 127.0.0.1:15432
+npm run db:preparar -w @cupos/backend  # migraciones y datos originales
+npm run dev -w @cupos/backend          # API en http://localhost:3000 · Swagger en /api/docs
+npm run dev -w @cupos/frontend         # interfaz en http://localhost:5173
+```
+
+`npm run dev` y `db:preparar` toman la configuración de `.env` si existe; sin
+él, copia `.env.example` como `.env`.
+
+Pruebas:
+
+```bash
+npm test                                   # unidad (compartido, backend, frontend)
+npm run test:integracion -w @cupos/backend # contra PostgreSQL (requiere db:levantar)
+npm run test:cobertura -w @cupos/backend   # todo el backend con cobertura ≥ 80 %
+```
+
+Las mismas imágenes del VPS se prueban en local con
+`docker compose -f docker-compose.prod.yml --env-file <archivo> up -d --build --wait`.
+GitHub Actions corre tipos, pruebas y la construcción de imágenes en cada pull
+request a `develop` y `main`.
+
 ## Despliegue
 
 VPS **nuevo** en Contabo (Ubuntu 24.04) con Docker, Nginx y Let's Encrypt, sin

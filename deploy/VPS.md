@@ -194,22 +194,47 @@ la parte B).
 
 # Parte B: levantar la aplicación
 
-Requiere que `main` tenga `docker-compose.prod.yml` y `.env.production.example`.
-Los valores exactos del `.env` los define el código; esta sección se completa
-cuando existan.
+Requiere que `main` tenga `docker-compose.prod.yml` (desde la versión `v0.1.0`).
 
 ```bash
 cd /home/deploy/cupos
+git pull --ff-only origin main
 cp .env.production.example .env
-nano .env       # secretos nuevos: openssl rand -base64 32
-docker compose -f docker-compose.prod.yml up -d --build
+nano .env
+```
+
+`.env` tiene tres variables. Cada contraseña se genera con `openssl rand -hex 24`
+(hex y no base64: los caracteres `+ / =` rompen las URL de conexión):
+
+| Variable | Uso |
+|---|---|
+| `POSTGRES_PASSWORD` | Dueño de las tablas (`cupos_admin`): solo migra y carga datos al iniciar |
+| `APP_DB_PASSWORD` | Rol de la API (`cupos_app`): sin permiso para borrar ni modificar el registro de ofertas |
+| `LIMITE_DEMOS_POR_HORA` | Demos nuevas por IP y hora (30) |
+
+> [!CAUTION]
+> Las contraseñas se fijan la **primera vez** que arranca la base (el volumen
+> `cupos_datos_db`). Cambiarlas después en `.env` no cambia las de la base.
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build --wait
+```
+
+Al iniciar, la API aplica las migraciones y carga los datos originales; si ya
+estaban, no hace nada. Se ve en `docker compose -f docker-compose.prod.yml logs api`:
+
+```
+Migraciones aplicadas: 001_esquema.sql, 002_garantias.sql
+Datos originales cargados
+API escuchando en el puerto 3000 · documentación en /api/docs
 ```
 
 **Verificación:**
 
 ```bash
-docker compose -f docker-compose.prod.yml ps        # api, web y db "running"/"healthy"
-curl -s https://<HOST>/api/salud                    # estado del servicio y la base
+docker compose -f docker-compose.prod.yml ps        # api, web y db "healthy"; db sin puertos publicados
+curl -s https://<HOST>/api/salud                    # {"estado":"ok","base":"ok"}
+curl -s -X POST https://<HOST>/api/demos            # 201 con demoId
 curl -sI https://<HOST>/api/docs/ | head -1         # 200: Swagger
 curl -sI https://<HOST>/ | head -1                  # 200: frontend
 bash deploy/verificar-vps.sh <HOST>                 # todo OK
@@ -222,9 +247,9 @@ de la base:
 
 ```bash
 cd /home/deploy/cupos
-docker compose -f docker-compose.prod.yml exec -T db pg_dump -U <USUARIO_DB> <BASE> > ~/respaldo-$(date +%F-%H%M).sql
+docker compose -f docker-compose.prod.yml exec -T db pg_dump -U cupos_admin cupos > ~/respaldo-$(date +%F-%H%M).sql
 git pull --ff-only origin main
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml up -d --build --wait
 bash deploy/verificar-vps.sh <HOST>
 ```
 

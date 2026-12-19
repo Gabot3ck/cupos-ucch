@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/coverage
+.git
+.github
+.claude
+.superpowers
+docs
+deploy
+e2e
+**/*.log
+.env
+.env.*
+!.env.example
+!.env.production.example
