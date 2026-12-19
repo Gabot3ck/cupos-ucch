@@ -30,6 +30,16 @@ describe('Marco', () => {
     expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', `#${screen.getByRole('main').id}`);
   });
 
+  it('el pie nombra al autor y enlaza su LinkedIn', async () => {
+    abrir();
+    const pie = within(await screen.findByRole('contentinfo'));
+    expect(pie.getByText(/Diseñado y desarrollado por/)).toHaveTextContent('Diseñado y desarrollado por Gabriel Castillo');
+    expect(pie.getByRole('link', { name: 'Gabriel Castillo (LinkedIn, se abre en otra pestaña)' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/jgabriel-castillo/',
+    );
+  });
+
   it.each([
     ['/agenda', 'Agenda'],
     ['/cupos', 'Cupos'],

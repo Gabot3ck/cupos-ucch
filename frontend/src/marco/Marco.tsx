@@ -15,9 +15,21 @@ export const Marco = () => (
       <Outlet />
     </main>
     <footer className="border-t border-linea bg-gris">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 py-2 text-sm lg:px-7">
-        <p>Demo del challenge No-show. Datos 100 % ficticios.</p>
-        <a href="/api/docs/" className="inline-flex min-h-11 items-center font-semibold text-morado underline underline-offset-4">
+      <div className="mx-auto grid max-w-7xl items-center justify-items-center gap-x-6 px-4 py-2 text-center text-sm lg:grid-cols-[1fr_auto_1fr] lg:px-7">
+        <p className="lg:justify-self-start">Demo del challenge No-show. Datos 100 % ficticios.</p>
+        <p>
+          Diseñado y desarrollado por{' '}
+          <a
+            href="https://www.linkedin.com/in/jgabriel-castillo/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center font-semibold text-morado underline underline-offset-4"
+          >
+            Gabriel Castillo{' '}
+            <span className="sr-only">(LinkedIn, se abre en otra pestaña)</span>
+          </a>
+        </p>
+        <a href="/api/docs/" className="lg:justify-self-end inline-flex min-h-11 items-center font-semibold text-morado underline underline-offset-4">
           Documentación de la API
         </a>
       </div>
