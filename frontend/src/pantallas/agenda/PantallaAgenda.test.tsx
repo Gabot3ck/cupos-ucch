@@ -160,9 +160,9 @@ describe('día y filtros', () => {
   it('abre el día de la hora simulada y permite elegir otro', async () => {
     const { api, usuario } = abrir({ 'GET /api/reloj': { ...RELOJ, ahora: '2026-12-17T09:30' } });
     expect(await screen.findByRole('heading', { level: 1, name: 'Agenda del jueves 17 de diciembre' })).toBeInTheDocument();
-    await usuario.click(screen.getByRole('button', { name: 'viernes 18 de diciembre' }));
+    await usuario.click(screen.getByRole('button', { name: 'vie 18-12' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Agenda del viernes 18 de diciembre' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'viernes 18 de diciembre' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'vie 18-12' })).toHaveAttribute('aria-pressed', 'true');
     expect(api.peticiones.filter((p) => p.clave.includes('/agenda')).map((p) => p.clave)).toEqual([
       'GET /api/agenda?fecha=2026-12-17',
       'GET /api/agenda?fecha=2026-12-18',

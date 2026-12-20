@@ -15,8 +15,9 @@ export const ListaCupos = ({ cupos, elegido }: { cupos: readonly CupoResumen[]; 
     // jsdom no implementa scrollIntoView.
     ref.current?.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   }, [elegido]);
+  // relative: sin él, los textos ocultos de la lista ensanchan toda la página en el celular.
   return (
-    <nav ref={ref} aria-label="Cupos liberados" className="flex overflow-x-auto rounded-lg bg-gris lg:block">
+    <nav ref={ref} aria-label="Cupos liberados" className="relative flex overflow-x-auto rounded-lg bg-gris lg:block">
       {porDia(cupos).map(([dia, delDia]) => (
         <div key={dia} className="shrink-0">
           <p id={`dia-${dia}`} className="sticky left-0 w-fit px-4 pt-3 pb-1 text-sm font-semibold">

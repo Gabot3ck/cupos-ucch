@@ -69,7 +69,7 @@ describe('recordatorios', () => {
   it('sin pendientes lo dice, y permite ver otro día', async () => {
     const { api, usuario } = abrir({}, []);
     expect(await screen.findByText('No quedan citas por recordar este día.')).toBeInTheDocument();
-    await usuario.click(screen.getByRole('button', { name: 'jueves 17 de diciembre' }));
+    await usuario.click(screen.getByRole('button', { name: 'jue 17-12' }));
     await waitFor(() => expect(api.de('GET /api/recordatorios?fecha=2026-12-17')).toHaveLength(1));
   });
 });
