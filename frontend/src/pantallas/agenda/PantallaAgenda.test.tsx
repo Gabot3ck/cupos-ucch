@@ -132,13 +132,37 @@ describe('cancelar', () => {
   });
 });
 
+describe('volver a la agenda', () => {
+  it('después de un cambio hecho en otra vista no muestra los datos anteriores', async () => {
+    let responder: (agenda: unknown) => void = () => {};
+    let lecturas = 0;
+    const { usuario } = abrir({
+      'GET /api/agenda': () => {
+        lecturas += 1;
+        return lecturas === 1 ? { fecha: '2026-12-16', citas: [PAC052] } : new Promise((r) => (responder = r));
+      },
+      'GET /api/recordatorios': { fecha: '2026-12-16', recordatorios: [{ ...PAC052, inasistencias90: 2, enRiesgo: true, motivo: 'Aún no confirma' }] },
+      'POST /api/citas/CIT-0045/estado': { cita: { ...PAC052, estado: 'confirmada' }, cupoLiberado: false, cupoId: null },
+    });
+    await tarjeta('PAC-052');
+    await usuario.click(screen.getByRole('link', { name: 'Recordatorios' }));
+    await usuario.click(await screen.findByRole('button', { name: 'Confirmar a PAC-052' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('PAC-052: Confirmada'));
+    await usuario.click(screen.getByRole('link', { name: 'Agenda' }));
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.getByText('Cargando la agenda…')).toBeInTheDocument();
+    responder({ fecha: '2026-12-16', citas: [{ ...PAC052, estado: 'confirmada', acciones: [] }] });
+    expect((await tarjeta('PAC-052')).getByText('Confirmada')).toBeInTheDocument();
+  });
+});
+
 describe('día y filtros', () => {
   it('abre el día de la hora simulada y permite elegir otro', async () => {
     const { api, usuario } = abrir({ 'GET /api/reloj': { ...RELOJ, ahora: '2026-12-17T09:30' } });
     expect(await screen.findByRole('heading', { level: 1, name: 'Agenda del jueves 17 de diciembre' })).toBeInTheDocument();
-    await usuario.click(screen.getByRole('button', { name: 'viernes 18 de diciembre' }));
+    await usuario.click(screen.getByRole('button', { name: 'vie 18-12' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Agenda del viernes 18 de diciembre' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'viernes 18 de diciembre' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'vie 18-12' })).toHaveAttribute('aria-pressed', 'true');
     expect(api.peticiones.filter((p) => p.clave.includes('/agenda')).map((p) => p.clave)).toEqual([
       'GET /api/agenda?fecha=2026-12-17',
       'GET /api/agenda?fecha=2026-12-18',
