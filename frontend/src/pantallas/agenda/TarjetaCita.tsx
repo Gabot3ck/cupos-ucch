@@ -15,7 +15,7 @@ type Props = {
   readonly alTerminar: (cita: CitaAgenda) => void;
 };
 
-const BOTON = 'min-h-11 rounded border border-morado bg-white text-[0.8125rem] font-semibold text-morado hover:bg-halo disabled:border-linea disabled:text-texto-2';
+const BOTON = 'min-h-11 rounded border border-morado bg-white text-sm font-semibold text-morado hover:bg-halo disabled:border-linea disabled:text-texto-2';
 
 export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Props) => {
   const ref = useRef<HTMLElement>(null);

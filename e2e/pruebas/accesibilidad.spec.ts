@@ -54,3 +54,39 @@ test('ninguna vista se desplaza hacia el lado a 360 px', async ({ page }) => {
     expect.soft(await desborde(page), ruta).toBe(0);
   }
 });
+
+test('el texto crece con la pantalla, sin bajar de 12 px ni achicar los botones', async ({ page }) => {
+  const medir = () =>
+    page.evaluate(() => {
+      const px = (e: Element) => parseFloat(getComputedStyle(e).fontSize);
+      const conTexto = [...document.querySelectorAll('body *')].filter(
+        (e) => e.getClientRects().length > 0 && [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()),
+      );
+      const botones = [...document.querySelectorAll('button')].filter((e) => e.getClientRects().length > 0);
+      return {
+        base: px(document.body),
+        titulo: px(document.querySelector('h1')!),
+        minimo: Math.min(...conTexto.map(px)),
+        boton: Math.min(...botones.map((e) => e.getBoundingClientRect().height)),
+      };
+    });
+  for (const { ruta, lista } of VISTAS) {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(ruta);
+    await lista(page).waitFor();
+    const celular = await medir();
+    await page.setViewportSize({ width: 820, height: 900 });
+    const tableta = await medir();
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await lista(page).waitFor();
+    const escritorio = await medir();
+    expect.soft([celular.base, escritorio.base], ruta).toEqual([14, 15]);
+    expect.soft(tableta.base, ruta).toBeGreaterThan(14);
+    expect.soft(tableta.base, ruta).toBeLessThan(15);
+    expect.soft([celular.titulo, escritorio.titulo], ruta).toEqual([19, 22]);
+    for (const m of [celular, tableta, escritorio]) {
+      expect.soft(m.minimo, ruta).toBeGreaterThanOrEqual(12);
+      expect.soft(m.boton, ruta).toBeGreaterThanOrEqual(44);
+    }
+  }
+});

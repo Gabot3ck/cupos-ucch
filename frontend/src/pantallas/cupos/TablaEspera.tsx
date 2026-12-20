@@ -18,7 +18,7 @@ export const TablaEspera = ({ datos }: { datos: CandidatosCupo }) => {
   const actual = cupo.ofertaAbierta?.pacienteId ?? (cupo.estado === 'libre' ? elegibles[0]?.pacienteId : undefined);
   if (filas.length === 0) return null;
   return (
-    <table className="w-full border-collapse text-left text-sm sm:text-base">
+    <table className="w-full border-collapse text-left">
       <caption className="pb-1 text-left text-lg font-semibold">Lista de espera de {cupo.especialidad}</caption>
       <thead>
         <tr className="border-b-2 border-morado text-sm [&>th]:px-1 [&>th]:py-2 sm:[&>th]:px-2 [&>th]:font-semibold">

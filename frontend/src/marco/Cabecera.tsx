@@ -20,7 +20,7 @@ const Navegacion = () => (
         <li key={ruta}>
           <NavLink
             to={ruta}
-            className="group flex min-h-11 min-w-11 flex-col items-center gap-1 text-xs aria-[current=page]:font-semibold sm:text-sm lg:flex-row lg:gap-2.5 lg:text-base"
+            className="group flex min-h-11 min-w-11 flex-col items-center gap-1 text-sm aria-[current=page]:font-semibold lg:flex-row lg:gap-2.5 lg:text-base"
           >
             <span className="grid size-11 place-items-center rounded-full border border-azul text-azul group-hover:bg-halo group-aria-[current=page]:border-morado group-aria-[current=page]:bg-morado group-aria-[current=page]:text-white">
               <Icono nombre={icono} />

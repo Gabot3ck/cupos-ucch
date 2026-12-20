@@ -8,7 +8,7 @@ export const Barras = ({ datos }: { datos: readonly Dato[] }) => {
   return (
     <ul className="grid gap-2.5">
       {datos.map(({ nombre, valor }) => (
-        <li key={nombre} className="grid grid-cols-[minmax(0,11rem)_1fr] items-center gap-3 text-sm sm:text-base">
+        <li key={nombre} className="grid grid-cols-[minmax(0,11rem)_1fr] items-center gap-3">
           <span>{nombre}</span>
           <span className="flex items-center gap-2 border-l border-linea">
             <span aria-hidden="true" className="h-5 rounded-r bg-morado-2" style={{ width: `${(valor / maximo) * 85}%` }} />
