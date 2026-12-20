@@ -1,0 +1,49 @@
+# Aplicación completa en un equipo local, con las mismas imágenes del VPS.
+# Uso: docker compose -f docker-compose.local.yml up -d --build --wait
+# Abre http://localhost:8080. Contraseñas solo locales: la base no publica puertos.
+name: cupos-local
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: cupos_admin
+      POSTGRES_DB: cupos
+      POSTGRES_PASSWORD: solo_local
+      APP_DB_PASSWORD: solo_local_app
+    volumes:
+      - datos_db:/var/lib/postgresql
+      - ./backend/sql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cupos_admin -d cupos"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgres://cupos_app:solo_local_app@db:5432/cupos
+      DATABASE_URL_ADMIN: postgres://cupos_admin:solo_local@db:5432/cupos
+      LIMITE_DEMOS_POR_HORA: "1000"
+      CONFIAR_EN_PROXY: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    volumes:
+      - ./deploy/local/nginx.conf:/etc/nginx/conf.d/local.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8081"
+
+volumes:
+  datos_db:
