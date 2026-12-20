@@ -9,6 +9,9 @@ const TRAZOS = {
   impedido: <path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM6 18L18 6" />,
   alerta: <path d="M12 4l9 16H3zM12 10v4M12 17v.5" />,
   persona: <path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0" />,
+  completo: <path d="M2 13l4 4L15 7M11 16l1 1L22 7" />,
+  ausente: <path d="M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM3 21a7 7 0 0 1 11-5.7M16 16l5 5M21 16l-5 5" />,
+  mas: <path d="M5 12h.01M12 12h.01M19 12h.01" className="stroke-[3]" />,
   cerrar: <path d="M6 6l12 12M18 6L6 18" />,
   compartir: <path d="M9 15l6-6M10 6l2-2a4 4 0 0 1 6 6l-2 2M14 18l-2 2a4 4 0 0 1-6-6l2-2" />,
 } as const satisfies Record<string, ReactNode>;

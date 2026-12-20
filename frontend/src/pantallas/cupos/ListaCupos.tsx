@@ -30,7 +30,7 @@ export const ListaCupos = ({ cupos, elegido }: { cupos: readonly CupoResumen[]; 
                   className="flex min-h-16 w-64 flex-col justify-center border-b-4 border-transparent px-4 py-2 -outline-offset-3 hover:bg-gris-2 aria-[current=page]:border-azul aria-[current=page]:bg-white lg:w-full lg:border-b-0 lg:border-l-4"
                 >
                   <span className="font-semibold">
-                    <span className="sr-only">{diaCorto(c.inicio)}, </span>
+                    <span className="sr-only">{diaCorto(c.inicio)},</span>{' '}
                     {hora(c.inicio)}, {c.especialidad}
                   </span>
                   <span className="text-sm text-texto-2">
