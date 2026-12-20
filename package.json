@@ -1,6 +1,6 @@
 {
   "name": "cupos-que-no-se-pierden",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Herramienta para recuperar cupos por no-show (challenge Clínica UC Christus)",
   "type": "module",
