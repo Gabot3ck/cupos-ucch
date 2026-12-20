@@ -15,7 +15,7 @@ test('recupera un cupo: cancelar, ofrecer, rechazar, aceptar y verlo en el panel
   await expect(page.getByRole('region', { name: 'Ofertas de este cupo' }).getByRole('listitem')).toHaveCount(2);
 
   await turno(page).getByRole('button', { name: 'Aceptó' }).click();
-  await expect(turno(page)).toContainText('Cupo recuperado. PAC-014 tiene la cita.');
+  await expect(turno(page)).toContainText('PAC-014 aceptó este cupo.');
 
   await irA(page, 'Panel');
   await expect(page.getByText('Se recuperó 1 de 6 cupos (17 %)')).toBeVisible();
@@ -23,6 +23,17 @@ test('recupera un cupo: cancelar, ofrecer, rechazar, aceptar y verlo en el panel
   await page.goto('/agenda?fecha=2026-12-17');
   await expect(page.getByRole('article', { name: 'PAC-014, 10:00, box B1' })).toContainText('Cupo recuperado');
   await expect(citaDeCardiologia(page)).toContainText('Cancelada');
+});
+
+test('un doble clic no responde por la persona siguiente', async ({ page }) => {
+  await liberarCupo(page);
+  await turno(page).getByRole('button', { name: 'Ofrecer cupo' }).click();
+  await turno(page).getByRole('button', { name: 'Rechazó' }).dblclick({ delay: 60 });
+  await expect(turno(page)).toContainText('PAC-014');
+  const ofertas = page.getByRole('region', { name: 'Ofertas de este cupo' }).getByRole('listitem');
+  await expect(turno(page).getByRole('button', { name: 'Rechazó' })).toBeEnabled();
+  await expect(ofertas).toHaveCount(2);
+  await expect(ofertas.first()).toContainText('Esperando respuesta');
 });
 
 test('CA3: una cancelación con menos de 60 minutos no ofrece el cupo', async ({ page }) => {
@@ -75,7 +86,10 @@ test('se puede cancelar y ofrecer solo con el teclado', async ({ page }) => {
   await page.keyboard.press('Enter');
   await tabularHasta(page, dialogo.getByRole('link', { name: 'Ofrecer el cupo' }));
   await page.keyboard.press('Enter');
-  await tabularHasta(page, turno(page).getByRole('button', { name: 'Ofrecer cupo' }));
+  const ofrecer = turno(page).getByRole('button', { name: 'Ofrecer cupo' });
+  await tabularHasta(page, ofrecer);
+  // Sobre la banda morada, el foco azul no alcanza el contraste 3:1.
+  await expect(ofrecer).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
   await page.keyboard.press('Enter');
   await expect(turno(page)).toContainText('Oferta abierta para');
 });

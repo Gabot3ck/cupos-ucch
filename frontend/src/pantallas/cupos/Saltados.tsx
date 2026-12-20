@@ -8,7 +8,7 @@ export const Saltados = ({ saltados }: { saltados: CandidatosCupo['saltados'] })
   return (
     <Seccion titulo="No corresponde">
       {noCorresponden.length === 0 ? (
-        <p className="text-texto-2">Todas las personas en espera pueden recibir este cupo.</p>
+        <p className="text-texto-2">Nadie queda fuera por su centro ni por otra cita a esa hora.</p>
       ) : (
         <ul className="grid gap-2">
           {noCorresponden.map((p) => (

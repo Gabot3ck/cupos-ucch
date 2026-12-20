@@ -17,7 +17,13 @@ const guardar = (clave: string, valor: string): void => {
   }
 };
 
-export const leerDemo = () => leer('cupos:demo');
+/** Un enlace cortado o con comillas no es una demo, y tampoco cabe en un encabezado HTTP. */
+export const esIdDemo = (id: string): boolean => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+
+export const leerDemo = (): string | null => {
+  const id = leer('cupos:demo');
+  return id !== null && esIdDemo(id) ? id : null;
+};
 export const guardarDemo = (id: string) => guardar('cupos:demo', id);
 export const leerSecretaria = () => leer('cupos:secretaria');
 export const guardarSecretaria = (id: string) => guardar('cupos:secretaria', id);

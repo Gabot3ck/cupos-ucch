@@ -98,8 +98,10 @@ describe('Reloj', () => {
     await usuario.click(dialogo.getByRole('button', { name: 'Mañana 09:00' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     dialogo = await abrirReloj(usuario);
+    const ir = dialogo.getByRole('button', { name: 'Ir a esa hora' });
+    await waitFor(() => expect(ir).toBeEnabled(), { timeout: 2000 });
     fireEvent.change(dialogo.getByLabelText('Día y hora'), { target: { value: '2026-12-17T15:30' } });
-    await usuario.click(dialogo.getByRole('button', { name: 'Ir a esa hora' }));
+    await usuario.click(ir);
     await waitFor(() =>
       expect(api.de('PUT /api/reloj').map((p) => p.cuerpo)).toEqual([{ ahora: '2026-12-17T09:00' }, { ahora: '2026-12-17T15:30' }]),
     );

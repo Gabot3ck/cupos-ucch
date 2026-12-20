@@ -56,7 +56,7 @@ const Cancelar = ({ cita }: { cita: DatosCita }) => {
       </fieldset>
       {faltaMotivo ? <Aviso tipo="error">Elige el motivo de la cancelación.</Aviso> : null}
       {cancelar.error ? <Aviso tipo="error">{cancelar.error.message}</Aviso> : null}
-      <Boton type="submit" disabled={cancelar.isPending} className="justify-self-start">
+      <Boton type="submit" disabled={cancelar.ocupado} className="justify-self-start">
         Cancelar la cita
       </Boton>
     </form>
