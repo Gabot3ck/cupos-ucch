@@ -85,6 +85,8 @@ const usarEscritura = <V, R>(enviar: (valor: V, sesion: Sesion) => Promise<R>) =
   const mutacion = useMutation({
     mutationFn: (valor: V) => enviar(valor, { demoId, secretariaId }),
     onSettled: async (_datos, error) => {
+      // Las otras vistas se vuelven a pedir al entrar, para no mostrar un instante los datos anteriores.
+      cliente.removeQueries({ queryKey: [demoId], type: 'inactive' });
       const refresco = cliente.invalidateQueries({ queryKey: [demoId] });
       // Sin conexión el refresco tampoco llegará: se informa el error de inmediato.
       if (!(esErrorDeApi(error) && error.codigo === 'SIN_CONEXION')) await refresco;
