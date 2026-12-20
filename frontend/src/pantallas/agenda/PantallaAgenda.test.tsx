@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { CitaAgenda } from '@cupos/compartido';
 import { Rutas } from '../../Rutas';
@@ -185,5 +185,56 @@ describe('día y filtros', () => {
     expect(screen.getByText('Sin citas con estos filtros.')).toBeInTheDocument();
     await usuario.click(screen.getByRole('button', { name: 'Quitar filtros' }));
     expect(screen.getAllByRole('article')).toHaveLength(3);
+  });
+});
+
+describe('segundo clic después de guardar', () => {
+  it('registrar la llegada dos veces seguidas no marca la atención', async () => {
+    let citas: CitaAgenda[] = [CONFIRMADA];
+    const { api, usuario } = abrir({
+      'GET /api/agenda': () => ({ fecha: '2026-12-16', citas }),
+      'POST /api/citas/CIT-0046/estado': () => {
+        citas = [{ ...CONFIRMADA, estado: 'llego', acciones: ['atendida'] }];
+        return { cita: citas[0], cupoLiberado: false, cupoId: null };
+      },
+    });
+    await usuario.click((await tarjeta('PAC-101')).getByRole('button', { name: /^Llegó/ }));
+    await usuario.click(await (await tarjeta('PAC-101')).findByRole('button', { name: /^Atendida/ }));
+    expect(api.de('POST /api/citas/CIT-0046/estado')).toHaveLength(1);
+  });
+
+  it('un doble clic no llega a otra cita que ocupó el mismo lugar', async () => {
+    const { api } = abrir({ 'POST /api/citas/CIT-0046/estado': { cita: CONFIRMADA }, 'POST /api/citas/CIT-0045/estado': { cita: PAC052 } });
+    const primera = (await tarjeta('PAC-101')).getByRole('button', { name: /^Llegó/ });
+    const otra = (await tarjeta('PAC-052')).getByRole('button', { name: /^Confirmar/ });
+    fireEvent.click(primera, { clientX: 200, clientY: 300, detail: 1 });
+    fireEvent.click(otra, { clientX: 202, clientY: 301, detail: 2 });
+    await waitFor(() => expect(api.de('POST /api/citas/CIT-0046/estado')).toHaveLength(1));
+    expect(api.de('POST /api/citas/CIT-0045/estado')).toHaveLength(0);
+    // Un clic en otro lugar sí es una acción nueva.
+    fireEvent.click(otra, { clientX: 500, clientY: 300, detail: 1 });
+    await waitFor(() => expect(api.de('POST /api/citas/CIT-0045/estado')).toHaveLength(1));
+  });
+});
+
+describe('demo compartida', () => {
+  it('muestra los cambios de otra persona sin recargar', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let citas: CitaAgenda[] = [CONFIRMADA];
+      abrir({ 'GET /api/agenda': () => ({ fecha: '2026-12-16', citas }) });
+      expect((await tarjeta('PAC-101')).getByText('Confirmada')).toBeInTheDocument();
+      citas = [{ ...CONFIRMADA, estado: 'cancelada', acciones: [] }];
+      await act(() => vi.advanceTimersByTimeAsync(16_000));
+      expect((await tarjeta('PAC-101')).getByText('Cancelada')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('una cita cancelada que venía de la lista de espera ya no dice «Cupo recuperado»', async () => {
+    abrir({}, '/agenda', [{ ...CONFIRMADA, cupoOrigenId: 'CIT-0068' }, { ...ATENDIDA, estado: 'cancelada', cupoOrigenId: 'CIT-0069' }]);
+    expect((await tarjeta('PAC-101')).getByText('Cupo recuperado')).toBeInTheDocument();
+    expect((await tarjeta('PAC-100')).queryByText('Cupo recuperado')).not.toBeInTheDocument();
   });
 });

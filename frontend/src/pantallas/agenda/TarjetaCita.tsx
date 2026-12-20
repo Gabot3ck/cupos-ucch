@@ -50,7 +50,7 @@ export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Prop
           <span>Riesgo de inasistencia</span>
         </p>
       ) : null}
-      {cita.cupoOrigenId ? <p className="font-semibold text-morado">Cupo recuperado</p> : null}
+      {cita.cupoOrigenId && cita.estado !== 'cancelada' ? <p className="font-semibold text-morado">Cupo recuperado</p> : null}
       {cerrada ? null : (
         <div className="mt-1 flex gap-1">
           {principal ? (

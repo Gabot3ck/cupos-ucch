@@ -20,5 +20,5 @@ export const usarAccionCita = () => {
     if (accion === 'confirmar_y_llegar') llegada.mutate({ citaId }, opciones);
     else cambiar.mutate({ citaId, estado: accion }, opciones);
   };
-  return { enviar, ocupado: cambiar.isPending || llegada.isPending, error: cambiar.error ?? llegada.error };
+  return { enviar, ocupado: cambiar.ocupado || llegada.ocupado, error: cambiar.error ?? llegada.error };
 };

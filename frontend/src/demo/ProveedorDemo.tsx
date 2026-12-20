@@ -1,13 +1,14 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { DemoCreada } from '@cupos/compartido';
-import { esErrorDeApi, pedir } from '../api/cliente';
-import { opcionesReloj } from '../api/consultas';
+import { pedir } from '../api/cliente';
+import { opcionesReloj, usarCatalogos } from '../api/consultas';
 import { Aviso } from '../comun/Aviso';
 import { Boton } from '../comun/Boton';
 import { Carga } from '../comun/Carga';
 import { guardarDemo, guardarSecretaria, leerDemo, leerSecretaria } from './almacen';
 import { ContextoDemo } from './contexto';
+import { DemoNoExiste, faltaLaDemo, PantallaSola } from './pantallas';
 
 export const CLAVE_SESION = ['sesion'] as const;
 const PRIMERA_SECRETARIA = 'SEC-01';
@@ -18,16 +19,13 @@ const crearDemo = async (): Promise<string> => {
   return demoId;
 };
 
-const faltaLaDemo = (e: unknown): boolean => esErrorDeApi(e) && (e.codigo === 'DEMO_NO_EXISTE' || e.codigo === 'DEMO_INVALIDA');
-
-const PantallaSola = ({ children }: { children: ReactNode }) => (
-  <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-5 p-6">{children}</main>
-);
-
 /** Da a la aplicación una demo lista para usar: la recordada o una nueva. */
 export const ProveedorDemo = ({ children }: { children: ReactNode }) => {
   const cliente = useQueryClient();
-  const [secretariaId, setSecretariaId] = useState(() => leerSecretaria() ?? PRIMERA_SECRETARIA);
+  const [elegida, setElegida] = useState(() => leerSecretaria() || PRIMERA_SECRETARIA);
+  const secretarias = usarCatalogos().data?.secretarias;
+  // La guardada puede no existir: sin esto, la API rechazaría todo lo que se registre.
+  const secretariaId = !secretarias || secretarias.some((s) => s.id === elegida) ? elegida : (secretarias[0]?.id ?? PRIMERA_SECRETARIA);
   const sesion = useQuery({
     queryKey: CLAVE_SESION,
     queryFn: async () => leerDemo() ?? (await crearDemo()),
@@ -44,7 +42,7 @@ export const ProveedorDemo = ({ children }: { children: ReactNode }) => {
   }, [cliente]);
   const elegirSecretaria = useCallback((id: string) => {
     guardarSecretaria(id);
-    setSecretariaId(id);
+    setElegida(id);
   }, []);
   const reemplazo = useMutation({ mutationFn: empezarDeNuevo });
 
@@ -55,14 +53,13 @@ export const ProveedorDemo = ({ children }: { children: ReactNode }) => {
 
   if (faltaLaDemo(reloj.error)) {
     return (
-      <PantallaSola>
-        <h1 className="text-2xl font-semibold">Esta demo no existe</h1>
-        <p>El enlace puede estar incompleto, o la demo ya no está disponible. Puedes empezar otra con los datos originales.</p>
+      <DemoNoExiste>
+        <p>Puedes empezar otra con los datos originales.</p>
         {reemplazo.error ? <Aviso tipo="error">{reemplazo.error.message}</Aviso> : null}
         <Boton disabled={reemplazo.isPending} onClick={() => reemplazo.mutate()}>
           Empezar una demo nueva
         </Boton>
-      </PantallaSola>
+      </DemoNoExiste>
     );
   }
   if (demo) return <ContextoDemo value={demo}>{children}</ContextoDemo>;

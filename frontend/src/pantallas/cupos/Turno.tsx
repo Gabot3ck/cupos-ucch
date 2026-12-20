@@ -48,7 +48,8 @@ const contenido = ({ datos, ocupado, alOfrecer, alResponder }: Props): ReactNode
     return (
       <p className="flex items-center gap-3 text-lg font-semibold">
         <Icono nombre="listo" className="size-7" />
-        {acepto ? `Cupo recuperado. ${acepto.pacienteId} tiene la cita.` : 'Cupo recuperado.'}
+        {/* No dice que la cita siga vigente: se pudo cancelar después. */}
+        {acepto ? `${acepto.pacienteId} aceptó este cupo.` : 'Cupo recuperado.'}
       </p>
     );
   }
@@ -79,7 +80,7 @@ const contenido = ({ datos, ocupado, alOfrecer, alResponder }: Props): ReactNode
 export const Turno = (props: Props) => (
   <section
     aria-label="A quién corresponde"
-    className="my-4 grid items-center gap-x-8 gap-y-4 rounded-lg bg-morado p-5 text-white lg:grid-cols-[1fr_auto] lg:px-7"
+    className="my-4 grid items-center gap-x-8 gap-y-4 rounded-lg bg-morado p-5 text-white [&_:focus-visible]:outline-white lg:grid-cols-[1fr_auto] lg:px-7"
   >
     {contenido(props)}
   </section>

@@ -142,7 +142,7 @@ describe('ofrecer y responder', () => {
     );
     await usuario.click((await turno()).getByRole('button', { name: 'Aceptó' }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('PAC-022 aceptó. Se creó la cita CIT-0151.'));
-    expect((await turno()).getByText('Cupo recuperado. PAC-022 tiene la cita.')).toBeInTheDocument();
+    expect((await turno()).getByText('PAC-022 aceptó este cupo.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: ACCIONES })).not.toBeInTheDocument();
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/cupos/CIT-0068');
   });
@@ -209,5 +209,60 @@ describe('lista de cupos', () => {
     hayRed = true;
     await usuario.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect((await turno()).getByText('PAC-022')).toBeInTheDocument();
+  });
+});
+
+describe('segundo clic después de guardar', () => {
+  it('no responde por la persona siguiente, y luego permite seguir', async () => {
+    const { api, usuario } = abrir(CON_OFERTA, (pasar) => ({
+      'POST /api/ofertas/of-1/respuesta': () => {
+        pasar(SEGUNDA_OFERTA);
+        return { oferta: SEGUNDA_OFERTA.ofertas[1], siguienteOferta: SEGUNDA_OFERTA.ofertas[0], citaCreada: null };
+      },
+      'POST /api/ofertas/of-2/respuesta': { oferta: SEGUNDA_OFERTA.ofertas[0], siguienteOferta: null, citaCreada: null },
+    }));
+    await usuario.click((await turno()).getByRole('button', { name: 'Rechazó' }));
+    expect(await (await turno()).findByText('PAC-014')).toBeInTheDocument();
+    const rechazo = (await turno()).getByRole('button', { name: 'Rechazó' });
+    await usuario.click(rechazo);
+    expect(api.de('POST /api/ofertas/of-2/respuesta')).toHaveLength(0);
+    await waitFor(() => expect(rechazo).toBeEnabled(), { timeout: 2000 });
+    await usuario.click(rechazo);
+    await waitFor(() => expect(api.de('POST /api/ofertas/of-2/respuesta')).toHaveLength(1));
+  });
+});
+
+describe('textos que no contradicen la situación', () => {
+  it('un cupo recuperado dice quién lo aceptó, sin asegurar que la cita siga vigente', async () => {
+    abrir(con(CON_OFERTA, { estado: 'recuperado', ofertaAbierta: null }, { saltados: [], ofertas: [oferta('of-1', 'PAC-022', 'acepta')] }));
+    const t = await turno();
+    expect(t.getByText('PAC-022 aceptó este cupo.')).toBeInTheDocument();
+    expect(t.queryByText(/tiene la cita/)).not.toBeInTheDocument();
+  });
+
+  it('si todos ya recibieron la oferta, no dice que todos pueden recibir el cupo', async () => {
+    abrir(con(LIBRE, { estado: 'sin_candidatos' }, { elegibles: [], explicacion: null, saltados: [yaOfrecido(P022)] }));
+    await turno();
+    expect(screen.queryByText(/pueden recibir este cupo/)).not.toBeInTheDocument();
+    expect(screen.getByText('Nadie queda fuera por su centro ni por otra cita a esa hora.')).toBeInTheDocument();
+  });
+});
+
+describe('datos desactualizados', () => {
+  it('si la oferta se guarda pero la actualización falla, lo avisa y permite reintentar', async () => {
+    let hayRed = true;
+    const { usuario } = abrir(LIBRE, () => ({
+      'GET /api/cupos/CIT-0068/candidatos': () => (hayRed ? LIBRE : SIN_RED),
+      'POST /api/cupos/CIT-0068/ofertas': () => {
+        hayRed = false;
+        return { oferta: CON_OFERTA.ofertas[0] };
+      },
+    }));
+    await usuario.click((await turno()).getByRole('button', { name: 'Ofrecer cupo' }));
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('No se pudieron actualizar los datos. Lo que ves puede estar desactualizado.');
+    hayRed = true;
+    await usuario.click(within(aviso).getByRole('button', { name: 'Reintentar' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
 });
