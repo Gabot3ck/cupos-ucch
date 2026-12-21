@@ -153,9 +153,14 @@ muestra los días de espera; cambiar la regla es una decisión clínica, no téc
 
 ## Cómo se usó y se validó la IA
 
-Se desarrolló con Claude Code. El autor decidió el stack, aprobó el diseño y las
-reglas no definidas, eligió la propuesta visual, unió cada pull request y ejecutó
-los despliegues. La IA escribió el código y las pruebas. Para no confiar a ciegas:
+Se desarrolló con Claude Code y sus skills: `superpowers` para el método
+(diseño, plan, pruebas primero, depuración, verificación y revisión de código),
+`frontend-design`, `dataviz`, `vercel-react-best-practices` y
+`supabase-postgres-best-practices`. El autor decidió el stack, aprobó el diseño y
+las reglas no definidas, eligió la propuesta visual, revisó la aplicación como
+usuario y pidió los cambios, editó código a mano en varias ocasiones, unió cada
+pull request y ejecutó los despliegues. La IA escribió la mayor parte del código y
+de las pruebas. Para no confiar a ciegas:
 
 1. **Diseño antes que código.** El historial parte con el diseño aprobado
    (`b6fd096`) y el plan (`71ac67a`); el primer código es posterior. Están en
@@ -193,6 +198,11 @@ los despliegues. La IA escribió el código y las pruebas. Para no confiar a cie
 - **Aprovechar el aviso del mismo día.** La pantalla ya avisa si la persona
   rechazó o no contestó otro cupo ese día. Con la preferencia anterior, el sistema
   podría saltarla solo cuando la hora nueva tampoco le acomoda.
+- **La persona llega, pero se retira sin atenderse.** R1 solo permite pasar de
+  `llegó` a `atendida` y rechaza cualquier otro cambio, así que hoy no se puede
+  registrar. Se propone un estado «Se retiró», que no cuente como inasistencia, y
+  que muestre el motivo en el panel. Si se registra con tiempo, el resto de esa
+  hora no sirve para otra persona, pero el dato explica esperas largas o atrasos.
 
 **Detalles menores conocidos:**
 
