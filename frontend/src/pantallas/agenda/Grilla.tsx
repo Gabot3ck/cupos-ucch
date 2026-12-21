@@ -68,7 +68,7 @@ export const ListaPorHora = ({ citas, tarjeta }: Props) => (
         <h2 id={`hora-${h}`} className="mb-2 border-b-2 border-morado text-lg font-semibold tabular-nums">
           {h}
         </h2>
-        <ul className="grid grid-cols-2 gap-2 md:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {suyas.map((c) => (
             <li key={c.citaId} className="flex flex-col">{tarjeta(c, true)}</li>
           ))}

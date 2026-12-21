@@ -91,14 +91,14 @@ test('el texto crece con la pantalla, sin bajar de 12 px ni achicar los botones'
   }
 });
 
-test('la agenda del celular muestra dos citas por fila, sin cortar sus botones', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
+for (const [ancho, porFila] of [[360, 2], [640, 3], [1023, 3]] as const) test(`la agenda a ${ancho} px muestra ${porFila} citas por fila, sin cortar sus botones`, async ({ page }) => {
+  await page.setViewportSize({ width: ancho, height: 800 });
   await page.goto('/agenda?fecha=2026-12-17');
   const tarjetas = page.getByRole('region', { name: '10:00' }).getByRole('article');
   await tarjetas.first().waitFor();
   const cajas = await tarjetas.evaluateAll((ts) => ts.map((t) => t.getBoundingClientRect().toJSON() as DOMRect));
-  expect(cajas[1]!.top).toBe(cajas[0]!.top);
-  expect(cajas[1]!.left).toBeGreaterThan(cajas[0]!.right);
+  const primeraFila = cajas.filter((c) => c.top === cajas[0]!.top);
+  expect(primeraFila).toHaveLength(porFila);
   const cortados = await tarjetas.evaluateAll((ts) =>
     ts.flatMap((t) => {
       const c = t.getBoundingClientRect();
