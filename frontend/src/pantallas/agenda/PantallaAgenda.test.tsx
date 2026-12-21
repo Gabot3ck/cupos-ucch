@@ -183,7 +183,7 @@ describe('día y filtros', () => {
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/agenda?box=B1&estado=agendada');
     expect(screen.getByText('Sin citas con estos filtros.')).toBeInTheDocument();
-    await usuario.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+    await usuario.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
     expect(screen.getAllByRole('article')).toHaveLength(3);
   });
 });
@@ -252,5 +252,21 @@ describe('marca de riesgo', () => {
     ]);
     for (const p of ['PAC-001', 'PAC-002']) expect((await tarjeta(p)).getByText('Riesgo de inasistencia')).toBeInTheDocument();
     for (const p of ['PAC-003', 'PAC-004', 'PAC-005', 'PAC-006']) expect((await tarjeta(p)).queryByText('Riesgo de inasistencia')).not.toBeInTheDocument();
+  });
+});
+
+describe('limpiar filtros', () => {
+  it('aparece con un filtro activo, los quita todos, conserva el día y devuelve el foco', async () => {
+    const { usuario } = abrir({}, '/agenda?fecha=2026-12-17&profesional=PROF-01&box=B1&estado=agendada');
+    await usuario.click(await screen.findByRole('button', { name: 'Limpiar filtros' }));
+    await waitFor(() => expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/agenda\?fecha=2026-12-17$/));
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Profesional' })).toHaveFocus();
+  });
+
+  it('sin filtros no aparece', async () => {
+    abrir();
+    await tarjeta('PAC-052');
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
   });
 });
