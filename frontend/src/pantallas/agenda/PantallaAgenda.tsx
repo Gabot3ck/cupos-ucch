@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { CitaAgenda, EstadoCita } from '@cupos/compartido';
 import { usarAgenda, usarCatalogos } from '../../api/consultas';
 import { Boton } from '../../comun/Boton';
@@ -9,6 +9,7 @@ import { diaLargo, fechaDe } from '../../comun/fechas';
 import { usarPantallaAncha } from '../../comun/pantalla';
 import { Selector } from '../../comun/Selector';
 import { SelectorDia } from '../../comun/SelectorDia';
+import { Icono } from '../../comun/Icono';
 import { ESTADO_CITA } from '../../comun/textos';
 import { usarTitulo } from '../../comun/titulo';
 import { usarDemo } from '../../demo/contexto';
@@ -36,6 +37,13 @@ export const PantallaAgenda = () => {
   const ancha = usarPantallaAncha();
   const [elegida, setElegida] = useState<CitaElegida | null>(null);
   const [mensaje, setMensaje] = useState('');
+  const refFiltros = useRef<HTMLDivElement>(null);
+  const hayFiltros = Boolean(filtros.profesional || filtros.box || filtros.estado);
+  const limpiarFiltros = () => {
+    cambiar({ profesional: '', box: '', estado: '' });
+    // El botón desaparece: el foco pasa al primer filtro.
+    refFiltros.current?.querySelector('select')?.focus();
+  };
 
   const alTerminar = (cita: CitaAgenda) => {
     setElegida(null);
@@ -51,17 +59,10 @@ export const PantallaAgenda = () => {
     if (citas.length === 0) return <p>No hay citas este día.</p>;
     const visibles = filtrarCitas(citas, { profesionalId: filtros.profesional, box: filtros.box, estado: filtros.estado || undefined });
     if (visibles.length === 0) {
-      return (
-        <div className="grid justify-items-start gap-3">
-          <p>Sin citas con estos filtros.</p>
-          <Boton variante="secundario" onClick={() => cambiar({ profesional: '', box: '', estado: '' })}>
-            Quitar filtros
-          </Boton>
-        </div>
-      );
+      return <p>Sin citas con estos filtros.</p>;
     }
     const Vista = ancha ? Grilla : ListaPorHora;
-    return <Vista citas={visibles} tarjeta={tarjeta} />;
+    return <Vista citas={visibles} tarjeta={tarjeta} columnas={new Set(citas.map((c) => c.box)).size} />;
   };
 
   return (
@@ -69,7 +70,7 @@ export const PantallaAgenda = () => {
       <h1 className="text-2xl font-semibold">Agenda del {diaLargo(fecha)}</h1>
       <div className="mt-4 mb-5 flex flex-wrap items-end gap-x-6 gap-y-4">
         <SelectorDia fecha={fecha} alElegir={(dia) => cambiar({ fecha: dia })} />
-        <div className="flex flex-wrap gap-x-5 gap-y-3 lg:ml-auto">
+        <div ref={refFiltros} className="flex flex-wrap items-end gap-x-5 gap-y-3 lg:ml-auto">
           <Selector nombre="Profesional" vacio="Todos" valor={filtros.profesional} alElegir={(v) => cambiar({ profesional: v })}>
             {catalogos?.profesionales.map((p) => (
               <option key={p.id} value={p.id}>
@@ -91,6 +92,12 @@ export const PantallaAgenda = () => {
               </option>
             ))}
           </Selector>
+          {hayFiltros ? (
+            <Boton variante="secundario" onClick={limpiarFiltros}>
+              <Icono nombre="cerrar" className="size-4" />
+              Limpiar filtros
+            </Boton>
+          ) : null}
         </div>
       </div>
       <p role="status" className="sr-only">

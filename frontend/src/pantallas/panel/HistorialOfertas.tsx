@@ -34,7 +34,7 @@ export const HistorialOfertas = () => {
       return <p className="py-3">{Object.values(filtro).some(Boolean) ? 'Sin ofertas con estos filtros.' : 'Aún no hay ofertas. Se registran al ofrecer un cupo.'}</p>;
     }
     return (
-      <table className="w-full border-collapse text-left text-sm sm:text-base">
+      <table className="w-full border-collapse text-left">
         <thead>
           <tr className="border-b-2 border-morado text-sm [&>th]:px-1 [&>th]:py-2 [&>th]:font-semibold sm:[&>th]:px-2">
             <th scope="col">Cupo</th>

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import type { CitaAgenda, MotivoCancelacion } from '@cupos/compartido';
+import { MOTIVOS_CANCELACION as MOTIVOS } from '../../comun/textos';
 import { usarCambiarEstado } from '../../api/consultas';
 import { Aviso } from '../../comun/Aviso';
 import { Boton } from '../../comun/Boton';
@@ -9,7 +10,6 @@ import { hora } from '../../comun/fechas';
 import { ACCION, MOTIVO } from '../../comun/textos';
 import { usarAccionCita, type AccionDirecta } from './acciones';
 
-const MOTIVOS: readonly MotivoCancelacion[] = ['aviso_paciente', 'salud', 'transporte', 'otro'];
 
 type DatosCita = Pick<CitaAgenda, 'citaId' | 'pacienteId' | 'inicio'>;
 
@@ -45,7 +45,7 @@ const Cancelar = ({ cita }: { cita: DatosCita }) => {
     <form onSubmit={enviar} className="grid gap-4">
       <fieldset>
         <legend className="mb-1 font-semibold">Motivo de la cancelación</legend>
-        <div className="grid sm:grid-cols-2">
+        <div className="grid gap-x-6 sm:grid-cols-2">
           {MOTIVOS.map((m) => (
             <label key={m} className="flex min-h-11 items-center gap-3">
               <input type="radio" name="motivo" value={m} onChange={() => setFaltaMotivo(false)} className="size-5 accent-morado" />

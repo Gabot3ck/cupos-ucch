@@ -121,10 +121,18 @@ const PersonaEnEspera = z.object({
 export const CandidatosCupo = z.object({
   cupo: CupoResumen,
   elegibles: z.array(
-    PersonaEnEspera.extend({ posicion: z.number().int(), diasEsperando: z.number().int(), otraOfertaAbierta: z.boolean() }),
+    PersonaEnEspera.extend({
+      posicion: z.number().int(),
+      diasEsperando: z.number().int(),
+      otraOfertaAbierta: z.boolean(),
+      respondioEseDia: z
+        .object({ respuesta: z.enum(['rechaza', 'no_contesta']), inicio: HoraLocal })
+        .nullable()
+        .meta({ description: 'La última vez que rechazó o no contestó otro cupo de ese día; solo avisa' }),
+    }),
   ),
   saltados: z.array(
-    PersonaEnEspera.extend({ motivo: z.enum(['otro_centro', 'cita_a_esa_hora', 'ya_ofrecido']), citaConflicto: z.string().nullable() }),
+    PersonaEnEspera.extend({ motivo: z.enum(['otro_centro', 'cita_a_esa_hora', 'ya_ofrecido', 'ofrecido_esa_hora']), citaConflicto: z.string().nullable() }),
   ),
   explicacion: z.string().nullable().meta({ description: 'Por qué corresponde a la primera persona' }),
   ofertas: z.array(OfertaHistorial),
@@ -182,7 +190,14 @@ export const Panel = z.object({
     cancelacionesTardias: Conteo.meta({ description: 'Canceladas con menos de 60 minutos: no liberan cupo' }),
     vencidosSinRecuperar: Conteo.meta({ description: 'Perdidos sin contar los de cancelación tardía: un motivo por hora' }),
   }),
-  motivosCancelacion: z.object({ aviso_paciente: Conteo, salud: Conteo, transporte: Conteo, otro: Conteo, sin_informacion: Conteo }),
+  motivosCancelacion: z.object({
+    otra_hora: Conteo,
+    no_puede_asistir: Conteo,
+    ya_no_necesita: Conteo,
+    error_agendamiento: Conteo,
+    otro: Conteo,
+    sin_informacion: Conteo,
+  }),
 });
 export type Panel = z.infer<typeof Panel>;
 

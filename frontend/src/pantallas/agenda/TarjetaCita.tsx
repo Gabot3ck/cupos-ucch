@@ -15,7 +15,7 @@ type Props = {
   readonly alTerminar: (cita: CitaAgenda) => void;
 };
 
-const BOTON = 'min-h-11 rounded border border-morado bg-white text-[0.8125rem] font-semibold text-morado hover:bg-halo disabled:border-linea disabled:text-texto-2';
+const BOTON = 'min-h-11 rounded border border-morado bg-white text-sm font-semibold text-morado hover:bg-halo disabled:border-linea disabled:text-texto-2';
 
 export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Props) => {
   const ref = useRef<HTMLElement>(null);
@@ -42,14 +42,13 @@ export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Prop
       className={`grid grow content-start gap-1 rounded border p-1.5 text-sm ${cerrada ? 'border-transparent bg-gris text-texto-2' : 'border-azul bg-white'}`}
     >
       <p className="text-base font-semibold text-texto tabular-nums">{cita.pacienteId}</p>
-      {conBox ? <p className="text-texto-2">{`Box ${cita.box}, ${cita.profesionalId}, ${cita.especialidad}`}</p> : null}
-      <Estado estado={cita.estado} />
-      {cita.riesgo.enRiesgo ? (
-        <p className="flex items-start gap-1.5 font-semibold text-morado">
-          <Icono nombre="alerta" className="mt-0.5 size-4" />
-          <span>Riesgo de inasistencia</span>
+      {conBox ? (
+        <p className="text-texto-2">
+          {`Box ${cita.box}, ${cita.profesionalId}`}
+          <span className="block">{cita.especialidad}</span>
         </p>
       ) : null}
+      <Estado estado={cita.estado} />
       {cita.cupoOrigenId && cita.estado !== 'cancelada' ? <p className="font-semibold text-morado">Cupo recuperado</p> : null}
       {cerrada ? null : (
         <div className="mt-1 flex gap-1">
@@ -78,6 +77,13 @@ export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Prop
           ) : null}
         </div>
       )}
+      {/* El riesgo sirve para anticipar: en una cita que ya pasó o se canceló no hay nada que hacer. */}
+      {cita.riesgo.enRiesgo && (cita.estado === 'agendada' || cita.estado === 'confirmada') ? (
+        <p className="mt-1 flex items-start gap-1.5 font-semibold text-morado">
+          <Icono nombre="alerta" className="mt-0.5 size-4" />
+          <span>Riesgo de inasistencia</span>
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="border-l-4 border-morado pl-2 font-medium text-texto">
           {error.message}

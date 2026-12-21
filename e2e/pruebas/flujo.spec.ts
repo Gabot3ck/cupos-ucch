@@ -45,7 +45,7 @@ test('CA3: una cancelación con menos de 60 minutos no ofrece el cupo', async ({
 
   await page.getByRole('button', { name: 'Más acciones para PAC-052' }).click();
   const dialogo = page.getByRole('dialog');
-  await dialogo.getByRole('radio', { name: 'Transporte' }).check();
+  await dialogo.getByRole('radio', { name: 'Error de agendamiento' }).check();
   await dialogo.getByRole('button', { name: 'Cancelar la cita' }).click();
   await expect(dialogo).toContainText('La cita se canceló con menos de 60 minutos: no se libera el cupo.');
   await expect(dialogo.getByRole('link')).toHaveCount(0);
@@ -79,9 +79,9 @@ test('se puede cancelar y ofrecer solo con el teclado', async ({ page }) => {
   await tabularHasta(page, citaDeCardiologia(page).getByRole('button', { name: 'Cancelar a PAC-200' }));
   await page.keyboard.press('Enter');
   const dialogo = page.getByRole('dialog');
-  await tabularHasta(page, dialogo.getByRole('radio', { name: 'Aviso del paciente' }));
+  await tabularHasta(page, dialogo.getByRole('radio', { name: 'Pide otra hora' }));
   await page.keyboard.press('ArrowDown');
-  await expect(dialogo.getByRole('radio', { name: 'Salud' })).toBeChecked();
+  await expect(dialogo.getByRole('radio', { name: 'No puede asistir' })).toBeChecked();
   await tabularHasta(page, dialogo.getByRole('button', { name: 'Cancelar la cita' }));
   await page.keyboard.press('Enter');
   await tabularHasta(page, dialogo.getByRole('link', { name: 'Ofrecer el cupo' }));

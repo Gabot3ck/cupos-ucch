@@ -55,7 +55,7 @@ describe('recordatorios', () => {
     const { usuario } = abrir({ 'POST /api/citas/CIT-0047/estado': { cita: CONFIRMADA, cupoLiberado: true, cupoId: 'CIT-0047' } });
     await usuario.click(await screen.findByRole('button', { name: 'Cancelar a PAC-124' }));
     const d = within(screen.getByRole('dialog', { name: 'Cita de PAC-124, 14:30' }));
-    await usuario.click(d.getByRole('radio', { name: 'Salud' }));
+    await usuario.click(d.getByRole('radio', { name: 'No puede asistir' }));
     await usuario.click(d.getByRole('button', { name: 'Cancelar la cita' }));
     expect(await d.findByRole('link', { name: 'Ofrecer el cupo' })).toHaveAttribute('href', '/cupos/CIT-0047');
   });

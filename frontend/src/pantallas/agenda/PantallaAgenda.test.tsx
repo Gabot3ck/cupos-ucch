@@ -106,18 +106,18 @@ describe('cancelar', () => {
   it('si libera el cupo, lleva a ofrecerlo', async () => {
     const { api, usuario } = abrir({ 'POST /api/citas/CIT-0046/estado': cancelada('CIT-0046', 'CIT-0046') });
     const dialogo = await abrirCita(usuario, 'PAC-101');
-    await usuario.click(dialogo.getByRole('radio', { name: 'Salud' }));
+    await usuario.click(dialogo.getByRole('radio', { name: 'No puede asistir' }));
     await usuario.click(dialogo.getByRole('button', { name: 'Cancelar la cita' }));
     expect(await dialogo.findByText('Cupo liberado')).toBeInTheDocument();
     expect(dialogo.getByRole('link', { name: 'Ofrecer el cupo' })).toHaveAttribute('href', '/cupos/CIT-0046');
-    expect(api.de('POST /api/citas/CIT-0046/estado')[0]?.cuerpo).toEqual({ estado: 'cancelada', motivo: 'salud', secretariaId: 'SEC-01' });
+    expect(api.de('POST /api/citas/CIT-0046/estado')[0]?.cuerpo).toEqual({ estado: 'cancelada', motivo: 'no_puede_asistir', secretariaId: 'SEC-01' });
   });
 
   it('CA3: con menos de 60 minutos explica que no se libera el cupo', async () => {
     const soloCancelar = { ...CONFIRMADA, acciones: ['cancelada' as const] };
     const { usuario } = abrir({ 'POST /api/citas/CIT-0046/estado': cancelada('CIT-0046', null) }, '/agenda', [soloCancelar]);
     const dialogo = await abrirCita(usuario, 'PAC-101', /^Cancelar/);
-    await usuario.click(dialogo.getByRole('radio', { name: 'Transporte' }));
+    await usuario.click(dialogo.getByRole('radio', { name: 'Error de agendamiento' }));
     await usuario.click(dialogo.getByRole('button', { name: 'Cancelar la cita' }));
     expect(await dialogo.findByText('La cita se canceló con menos de 60 minutos: no se libera el cupo.')).toBeInTheDocument();
     expect(dialogo.queryByRole('link')).not.toBeInTheDocument();
@@ -183,7 +183,7 @@ describe('día y filtros', () => {
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/agenda?box=B1&estado=agendada');
     expect(screen.getByText('Sin citas con estos filtros.')).toBeInTheDocument();
-    await usuario.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+    await usuario.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
     expect(screen.getAllByRole('article')).toHaveLength(3);
   });
 });
@@ -236,5 +236,47 @@ describe('demo compartida', () => {
     abrir({}, '/agenda', [{ ...CONFIRMADA, cupoOrigenId: 'CIT-0068' }, { ...ATENDIDA, estado: 'cancelada', cupoOrigenId: 'CIT-0069' }]);
     expect((await tarjeta('PAC-101')).getByText('Cupo recuperado')).toBeInTheDocument();
     expect((await tarjeta('PAC-100')).queryByText('Cupo recuperado')).not.toBeInTheDocument();
+  });
+});
+
+describe('marca de riesgo', () => {
+  it('solo aparece en citas que todavía pueden fallar', async () => {
+    const enRiesgo = { riesgo: { enRiesgo: true, inasistencias90: 2 } };
+    abrir({}, '/agenda', [
+      cita({ ...enRiesgo, citaId: 'C1', pacienteId: 'PAC-001', estado: 'agendada' }),
+      cita({ ...enRiesgo, citaId: 'C2', pacienteId: 'PAC-002', estado: 'confirmada', box: 'B1' }),
+      cita({ ...enRiesgo, citaId: 'C3', pacienteId: 'PAC-003', estado: 'atendida', box: 'B3' }),
+      cita({ ...enRiesgo, citaId: 'C4', pacienteId: 'PAC-004', estado: 'no_asistio', box: 'B4' }),
+      cita({ ...enRiesgo, citaId: 'C5', pacienteId: 'PAC-005', estado: 'cancelada', box: 'B5' }),
+      cita({ ...enRiesgo, citaId: 'C6', pacienteId: 'PAC-006', estado: 'llego', box: 'B6' }),
+    ]);
+    for (const p of ['PAC-001', 'PAC-002']) expect((await tarjeta(p)).getByText('Riesgo de inasistencia')).toBeInTheDocument();
+    for (const p of ['PAC-003', 'PAC-004', 'PAC-005', 'PAC-006']) expect((await tarjeta(p)).queryByText('Riesgo de inasistencia')).not.toBeInTheDocument();
+  });
+});
+
+describe('limpiar filtros', () => {
+  it('aparece con un filtro activo, los quita todos, conserva el día y devuelve el foco', async () => {
+    const { usuario } = abrir({}, '/agenda?fecha=2026-12-17&profesional=PROF-01&box=B1&estado=agendada');
+    await usuario.click(await screen.findByRole('button', { name: 'Limpiar filtros' }));
+    await waitFor(() => expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/agenda\?fecha=2026-12-17$/));
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Profesional' })).toHaveFocus();
+  });
+
+  it('sin filtros no aparece', async () => {
+    abrir();
+    await tarjeta('PAC-052');
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
+  });
+});
+
+describe('orden dentro de la tarjeta', () => {
+  it('la marca de riesgo va debajo de los botones', async () => {
+    abrir();
+    const t = await tarjeta('PAC-052');
+    const riesgo = t.getByText('Riesgo de inasistencia');
+    const boton = t.getByRole('button', { name: 'Más acciones para PAC-052' });
+    expect(boton.compareDocumentPosition(riesgo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

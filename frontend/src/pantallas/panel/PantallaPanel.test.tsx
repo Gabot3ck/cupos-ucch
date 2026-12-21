@@ -8,7 +8,7 @@ import { montar } from '../../test/montar';
 const PANEL: Panel = {
   desde: '2026-12-16', hasta: '2026-12-18', liberados: 6, recuperados: 1, enCurso: 5, perdidos: 0, recuperacion: 1 / 6,
   motivosPerdida: { inasistencias: 9, cancelacionesTardias: 0, vencidosSinRecuperar: 0 },
-  motivosCancelacion: { aviso_paciente: 0, salud: 1, transporte: 0, otro: 0, sin_informacion: 5 },
+  motivosCancelacion: { otra_hora: 0, no_puede_asistir: 1, ya_no_necesita: 0, error_agendamiento: 0, otro: 0, sin_informacion: 5 },
 };
 const CUPO: CupoResumen = {
   cupoId: 'CIT-0068', inicio: '2026-12-17T10:00', fin: '2026-12-17T10:30', box: 'B1', profesionalId: 'PROF-01', especialidadCodigo: 3,
@@ -49,7 +49,7 @@ describe('cupos recuperados', () => {
       'Cupo que comenzó sin recuperarse0',
     ]);
     expect(filas(screen.getByRole('region', { name: 'Por qué se cancela' }))).toEqual([
-      'Aviso del paciente0', 'Salud1', 'Transporte0', 'Otro0', 'Sin información5',
+      'Pide otra hora0', 'No puede asistir1', 'Ya no necesita la atención0', 'Error de agendamiento0', 'Otro0', 'Sin información5',
     ]);
   });
 });

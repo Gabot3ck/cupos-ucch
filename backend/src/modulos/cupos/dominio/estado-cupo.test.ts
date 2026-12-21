@@ -52,6 +52,7 @@ describe('validarNuevaOferta', () => {
     posicion: 1,
     diasEsperando: 18,
     otraOfertaAbierta: false,
+    respondioEseDia: null,
   };
 
   it('acepta ofrecer a la primera persona de la lista', () => {

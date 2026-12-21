@@ -59,7 +59,7 @@ const Ficha = ({ cupoId }: { cupoId: string }) => {
   const error = ofrecer.error ?? responder.error;
   return (
     <article>
-      <h2 className="text-xl font-semibold lg:text-2xl">{`${cupo.especialidad}, ${diaLargo(cupo.inicio)} a las ${hora(cupo.inicio)}`}</h2>
+      <h2 className="text-xl font-semibold">{`${cupo.especialidad}, ${diaLargo(cupo.inicio)} a las ${hora(cupo.inicio)}`}</h2>
       <p className="mt-1 text-texto-2">
         {`Box ${cupo.box}, ${cupo.profesionalId}. Liberado el ${diaCorto(cupo.liberadoEn)} a las ${hora(cupo.liberadoEn)}.`}
       </p>

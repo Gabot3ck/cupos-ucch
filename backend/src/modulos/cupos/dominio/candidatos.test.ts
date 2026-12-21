@@ -24,6 +24,8 @@ const calcular = (cambios: Partial<Parameters<typeof calcularCandidatos>[0]>) =>
     lista: [persona('PAC-001')],
     citasActivas: [],
     yaOfrecidos: [],
+    ofrecidosEsaHora: [],
+    respuestasEseDia: [],
     conOfertaAbierta: [],
     ahora: '2026-12-16T12:00',
     ...cambios,
@@ -57,7 +59,7 @@ describe('R4: calcularCandidatos', () => {
   it('numera a los elegibles en orden y cuenta sus días de espera', () => {
     const r = calcular({ lista: [persona('PAC-014'), persona('PAC-022', { fechaIngreso: '2026-11-28' })] });
     expect(r.elegibles).toMatchObject([
-      { pacienteId: 'PAC-022', posicion: 1, diasEsperando: 18, otraOfertaAbierta: false },
+      { pacienteId: 'PAC-022', posicion: 1, diasEsperando: 18, otraOfertaAbierta: false, respondioEseDia: null },
       { pacienteId: 'PAC-014', posicion: 2, diasEsperando: 15, otraOfertaAbierta: false },
     ]);
     expect(r.saltados).toEqual([]);
@@ -87,6 +89,20 @@ describe('R4: calcularCandidatos', () => {
     const r = calcular({ yaOfrecidos: ['PAC-001'] });
     expect(r.elegibles).toEqual([]);
     expect(r.saltados).toMatchObject([{ pacienteId: 'PAC-001', motivo: 'ya_ofrecido', citaConflicto: null }]);
+  });
+  it('salta a quien rechazó o no contestó esta misma hora en un cupo anterior', () => {
+    const r = calcular({ lista: [persona('PAC-001'), persona('PAC-002')], ofrecidosEsaHora: ['PAC-001'] });
+    expect(ids(r.elegibles)).toEqual(['PAC-002']);
+    expect(r.saltados).toMatchObject([{ pacienteId: 'PAC-001', motivo: 'ofrecido_esa_hora', citaConflicto: null }]);
+  });
+  it('avisa la última vez que la persona rechazó o no contestó otro cupo de ese día, sin excluirla', () => {
+    const r = calcular({
+      respuestasEseDia: [
+        { pacienteId: 'PAC-001', respuesta: 'no_contesta', inicio: '2026-12-17T09:00' },
+        { pacienteId: 'PAC-001', respuesta: 'rechaza', inicio: '2026-12-17T09:30' },
+      ],
+    });
+    expect(r.elegibles).toMatchObject([{ pacienteId: 'PAC-001', respondioEseDia: { respuesta: 'rechaza', inicio: '2026-12-17T09:30' } }]);
   });
   it('tener otra oferta abierta avisa, pero no excluye', () => {
     expect(calcular({ conOfertaAbierta: ['PAC-001'] }).elegibles).toMatchObject([{ pacienteId: 'PAC-001', otraOfertaAbierta: true }]);

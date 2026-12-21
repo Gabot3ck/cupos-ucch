@@ -68,6 +68,15 @@ const contenido = ({ datos, ocupado, alOfrecer, alResponder }: Props): ReactNode
             <span>Tiene otra oferta abierta</span>
           </p>
         ) : null}
+        {primero.respondioEseDia ? (
+          <p className="flex items-center gap-2 font-semibold">
+            <Icono nombre="alerta" />
+            <span>
+              {primero.respondioEseDia.respuesta === 'rechaza' ? 'Ese día rechazó el cupo' : 'Ese día no contestó por el cupo'} de las{' '}
+              {primero.respondioEseDia.inicio.slice(11, 16)}
+            </span>
+          </p>
+        ) : null}
       </Persona>
       <Boton variante="claro" disabled={ocupado} onClick={() => alOfrecer(primero.pacienteId)}>
         Ofrecer cupo

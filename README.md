@@ -108,8 +108,12 @@ Donde el enunciado no define, se decidió:
 | Misma prioridad y misma fecha de ingreso | Va primero el menor `paciente_id` |
 | Alguien llega sin haber confirmado | «Confirmar y registrar llegada» hace los dos cambios y registra ambos |
 | Registrar una llegada | Solo desde el día de la cita, porque no se puede deshacer |
+| Marca de riesgo en la agenda | Solo en citas agendadas o confirmadas: en las demás ya no hay nada que anticipar |
+| Cupo que nace de una cita recuperada | Salta a quienes rechazaron o no contestaron esa misma hora en los cupos anteriores; para otros horarios siguen en la lista |
 | La persona acepta | Se crea su cita y sale de la lista; sus otras ofertas abiertas quedan sin efecto |
 | La persona rechaza o no contesta | Sigue en la lista para otros cupos, sin segunda ronda en el mismo |
+| Rechazó o no contestó otro cupo ese mismo día | Conserva su lugar; la pantalla avisa a qué hora, para preguntarle si otra hora le acomoda |
+| Motivo de cancelación | Pide otra hora, No puede asistir, Ya no necesita la atención, Error de agendamiento u Otro: cada uno sugiere una acción distinta a la jefa |
 
 El detalle está en el
 [diseño](docs/superpowers/specs/2026-12-17-cupos-no-show-design.md).
@@ -149,9 +153,14 @@ muestra los días de espera; cambiar la regla es una decisión clínica, no téc
 
 ## Cómo se usó y se validó la IA
 
-Se desarrolló con Claude Code. El autor decidió el stack, aprobó el diseño y las
-reglas no definidas, eligió la propuesta visual, unió cada pull request y ejecutó
-los despliegues. La IA escribió el código y las pruebas. Para no confiar a ciegas:
+Se desarrolló con Claude Code y sus skills: `superpowers` para el método
+(diseño, plan, pruebas primero, depuración, verificación y revisión de código),
+`frontend-design`, `dataviz`, `vercel-react-best-practices` y
+`supabase-postgres-best-practices`. El autor decidió el stack, aprobó el diseño y
+las reglas no definidas, eligió la propuesta visual, revisó la aplicación como
+usuario y pidió los cambios, editó código a mano en varias ocasiones, unió cada
+pull request y ejecutó los despliegues. La IA escribió la mayor parte del código y
+de las pruebas. Para no confiar a ciegas:
 
 1. **Diseño antes que código.** El historial parte con el diseño aprobado
    (`b6fd096`) y el plan (`71ac67a`); el primer código es posterior. Están en
@@ -179,6 +188,21 @@ los despliegues. La IA escribió el código y las pruebas. Para no confiar a cie
 - Por el enunciado: login real, envío de llamadas o mensajes y ficha clínica.
 - Por decisión: crear o reagendar citas a mano, editar la lista de espera, cupos por
   ausencia del profesional y una segunda ronda de ofertas para el mismo cupo.
+
+**Mejoras propuestas:**
+
+- **Ofrecer otro día al rechazar.** Hoy las respuestas son las tres del enunciado:
+  aceptó, rechazó o no contestó. Al rechazar, se podría registrar qué días u
+  horarios le acomodan a la persona y ofrecerle primero esos cupos, o reagendarla
+  de inmediato.
+- **Aprovechar el aviso del mismo día.** La pantalla ya avisa si la persona
+  rechazó o no contestó otro cupo ese día. Con la preferencia anterior, el sistema
+  podría saltarla solo cuando la hora nueva tampoco le acomoda.
+- **La persona llega, pero se retira sin atenderse.** R1 solo permite pasar de
+  `llegó` a `atendida` y rechaza cualquier otro cambio, así que hoy no se puede
+  registrar. Se propone un estado «Se retiró», que no cuente como inasistencia, y
+  que muestre el motivo en el panel. Si se registra con tiempo, el resto de esa
+  hora no sirve para otra persona, pero el dato explica esperas largas o atrasos.
 
 **Detalles menores conocidos:**
 
