@@ -49,13 +49,6 @@ export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Prop
         </p>
       ) : null}
       <Estado estado={cita.estado} />
-      {/* El riesgo sirve para anticipar: en una cita que ya pasó o se canceló no hay nada que hacer. */}
-      {cita.riesgo.enRiesgo && (cita.estado === 'agendada' || cita.estado === 'confirmada') ? (
-        <p className="flex items-start gap-1.5 font-semibold text-morado">
-          <Icono nombre="alerta" className="mt-0.5 size-4" />
-          <span>Riesgo de inasistencia</span>
-        </p>
-      ) : null}
       {cita.cupoOrigenId && cita.estado !== 'cancelada' ? <p className="font-semibold text-morado">Cupo recuperado</p> : null}
       {cerrada ? null : (
         <div className="mt-1 flex gap-1">
@@ -84,6 +77,13 @@ export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Prop
           ) : null}
         </div>
       )}
+      {/* El riesgo sirve para anticipar: en una cita que ya pasó o se canceló no hay nada que hacer. */}
+      {cita.riesgo.enRiesgo && (cita.estado === 'agendada' || cita.estado === 'confirmada') ? (
+        <p className="mt-1 flex items-start gap-1.5 font-semibold text-morado">
+          <Icono nombre="alerta" className="mt-0.5 size-4" />
+          <span>Riesgo de inasistencia</span>
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="border-l-4 border-morado pl-2 font-medium text-texto">
           {error.message}

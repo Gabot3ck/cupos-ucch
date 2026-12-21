@@ -270,3 +270,13 @@ describe('limpiar filtros', () => {
     expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
   });
 });
+
+describe('orden dentro de la tarjeta', () => {
+  it('la marca de riesgo va debajo de los botones', async () => {
+    abrir();
+    const t = await tarjeta('PAC-052');
+    const riesgo = t.getByText('Riesgo de inasistencia');
+    const boton = t.getByRole('button', { name: 'Más acciones para PAC-052' });
+    expect(boton.compareDocumentPosition(riesgo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
