@@ -31,7 +31,7 @@ describe('enumeraciones', () => {
     expect(EstadoCita.options).toEqual(['agendada', 'confirmada', 'llego', 'atendida', 'cancelada', 'no_asistio']);
   });
   it('motivos, respuestas, estados de cupo y prioridades', () => {
-    expect(MotivoCancelacion.options).toEqual(['aviso_paciente', 'salud', 'transporte', 'otro']);
+    expect(MotivoCancelacion.options).toEqual(['otra_hora', 'no_puede_asistir', 'ya_no_necesita', 'error_agendamiento', 'otro']);
     expect(Respuesta.options).toEqual(['acepta', 'rechaza', 'no_contesta']);
     expect(EstadoCupo.options).toEqual(['libre', 'en_oferta', 'recuperado', 'sin_candidatos', 'vencido']);
     expect(Prioridad.options).toEqual(['Alta', 'Media', 'Baja']);

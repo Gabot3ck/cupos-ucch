@@ -28,7 +28,7 @@ export type EstadoCita = z.infer<typeof EstadoCita>;
 export const Accion = z.enum([...EstadoCita.options, 'confirmar_y_llegar']);
 export type Accion = z.infer<typeof Accion>;
 
-export const MotivoCancelacion = z.enum(['aviso_paciente', 'salud', 'transporte', 'otro']);
+export const MotivoCancelacion = z.enum(['otra_hora', 'no_puede_asistir', 'ya_no_necesita', 'error_agendamiento', 'otro']);
 export type MotivoCancelacion = z.infer<typeof MotivoCancelacion>;
 
 /** Motivos que pueden quedar registrados; `sin_informacion` solo lo usa la carga inicial. */

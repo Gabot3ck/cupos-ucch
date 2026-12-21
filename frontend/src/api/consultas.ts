@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { QueryClient, queryOptions, useMutation, useQuery, useQueryClient, type MutateOptions } from '@tanstack/react-query';
 import type {
   Agenda,
@@ -25,6 +25,9 @@ import { esErrorDeApi, pedir } from './cliente';
 
 /** La demo se puede compartir: lo que hace otra persona aparece sin recargar. */
 const CADA_15_S = 15_000;
+
+/** Tiempo en que los botones siguen desactivados con los datos nuevos a la vista, para no recibir un segundo clic. */
+const PAUSA_MS = 600;
 
 /** Solo se reintenta la falta de conexión; una regla incumplida no cambia por insistir. */
 export const crearClienteConsultas = ({ reintentos = 2 } = {}): QueryClient =>
@@ -59,15 +62,15 @@ export const usarReloj = () => useQuery(opcionesReloj(usarDemo().demoId));
 export const usarCatalogos = () =>
   useQuery({ queryKey: ['catalogos'], queryFn: () => pedir<Catalogos>('/catalogos'), staleTime: Infinity });
 
-const usarLectura = <T>(ruta: string, opciones: { readonly refetchInterval?: number } = {}) => {
+const usarLectura = <T>(ruta: string) => {
   const { demoId } = usarDemo();
-  return useQuery({ queryKey: [demoId, ruta], queryFn: () => pedir<T>(ruta, { demoId }), ...opciones });
+  return useQuery({ queryKey: [demoId, ruta], queryFn: () => pedir<T>(ruta, { demoId }), refetchInterval: CADA_15_S });
 };
 
 export const usarAgenda = (fecha: Fecha) => usarLectura<Agenda>(`/agenda${consulta({ fecha })}`);
-export const usarCupos = () => usarLectura<ListaCupos>('/cupos', { refetchInterval: CADA_15_S });
+export const usarCupos = () => usarLectura<ListaCupos>('/cupos');
 export const usarCandidatos = (cupoId: string) =>
-  usarLectura<CandidatosCupo>(`/cupos/${encodeURIComponent(cupoId)}/candidatos`, { refetchInterval: CADA_15_S });
+  usarLectura<CandidatosCupo>(`/cupos/${encodeURIComponent(cupoId)}/candidatos`);
 export const usarPanel = (rango: ConsultaPanel) => usarLectura<Panel>(`/panel${consulta(rango)}`);
 /** El orden fijo hace que los mismos filtros compartan la misma lectura. */
 export const usarOfertas = ({ cupoId, pacienteId, respuesta }: FiltroOfertas) =>
@@ -82,13 +85,22 @@ const usarEscritura = <V, R>(enviar: (valor: V, sesion: Sesion) => Promise<R>) =
   const { demoId, secretariaId } = usarDemo();
   const cliente = useQueryClient();
   const enVuelo = useRef(false);
+  const [enPausa, setEnPausa] = useState(false);
+  const liberar = () => {
+    enVuelo.current = false;
+    setEnPausa(false);
+  };
   const mutacion = useMutation({
     mutationFn: (valor: V) => enviar(valor, { demoId, secretariaId }),
     onSettled: async (_datos, error) => {
+      // Las otras vistas se vuelven a pedir al entrar, para no mostrar un instante los datos anteriores.
+      cliente.removeQueries({ queryKey: [demoId], type: 'inactive' });
       const refresco = cliente.invalidateQueries({ queryKey: [demoId] });
       // Sin conexión el refresco tampoco llegará: se informa el error de inmediato.
-      if (!(esErrorDeApi(error) && error.codigo === 'SIN_CONEXION')) await refresco;
-      enVuelo.current = false;
+      if (esErrorDeApi(error) && error.codigo === 'SIN_CONEXION') return liberar();
+      await refresco;
+      setEnPausa(true);
+      setTimeout(liberar, PAUSA_MS);
     },
   });
   /** Ignora el segundo clic, que puede llegar antes de que el botón se vea desactivado. */
@@ -98,7 +110,7 @@ const usarEscritura = <V, R>(enviar: (valor: V, sesion: Sesion) => Promise<R>) =
     enVuelo.current = true;
     enviarUna(valor, opciones);
   };
-  return { ...mutacion, mutate };
+  return { ...mutacion, mutate, ocupado: mutacion.isPending || enPausa };
 };
 
 export const usarCambiarEstado = () =>

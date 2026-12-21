@@ -19,7 +19,7 @@ const { CA2, ejemplos_adicionales_con_los_archivos: casos } = JSON.parse(
   };
 };
 const cancelarYVer = async (d: ClienteDemo, citaId: string): Promise<CandidatosCupo> => {
-  await d.post(`/api/citas/${citaId}/estado`, { estado: 'cancelada', motivo: 'aviso_paciente', secretariaId: 'SEC-01' }).expect(200);
+  await d.post(`/api/citas/${citaId}/estado`, { estado: 'cancelada', motivo: 'otra_hora', secretariaId: 'SEC-01' }).expect(200);
   return (await d.get(`/api/cupos/${citaId}/candidatos`).expect(200)).body;
 };
 

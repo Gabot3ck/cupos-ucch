@@ -1,9 +1,11 @@
 import { Outlet } from 'react-router';
+import { usarSinDobleClic } from '../comun/dobleClic';
 import { Cabecera } from './Cabecera';
+import { DatosAtrasados } from './DatosAtrasados';
 
 /** Estructura común de todas las vistas. */
 export const Marco = () => (
-  <div className="flex min-h-screen flex-col">
+  <div onClickCapture={usarSinDobleClic()} className="flex min-h-screen flex-col">
     <a
       href="#contenido"
       className="sr-only z-10 rounded bg-morado px-4 py-3 font-semibold text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
@@ -12,6 +14,7 @@ export const Marco = () => (
     </a>
     <Cabecera />
     <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-7xl grow px-4 pt-5 pb-12 outline-none lg:px-7">
+      <DatosAtrasados />
       <Outlet />
     </main>
     <footer className="border-t border-linea bg-gris">

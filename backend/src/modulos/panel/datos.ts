@@ -47,7 +47,7 @@ export const horasCanceladasTarde = async (c: Consulta, demoId: string, r: Rango
     )
   ).rows;
 
-/** Cancelaciones registradas, por motivo. */
+/** Cancelaciones registradas, por motivo. Los motivos anteriores al 21-12 (migración 003) cuentan como «otro». */
 export const cancelacionesPorMotivo = async (
   c: Consulta,
   demoId: string,
@@ -55,10 +55,11 @@ export const cancelacionesPorMotivo = async (
 ): Promise<readonly { readonly motivo: MotivoRegistrado; readonly total: number }[]> =>
   (
     await c.query<{ motivo: MotivoRegistrado; total: number }>(
-      `select x.motivo, count(*)::int as total
+      `select case when x.motivo in ('aviso_paciente', 'salud', 'transporte') then 'otro' else x.motivo end as motivo,
+         count(*)::int as total
        from cambios_estado x join citas c on c.demo_id = x.demo_id and c.cita_id = x.cita_id
        where x.demo_id = $1 and x.a = 'cancelada' and c.inicio >= $2::date and c.inicio < $3::date + 1
-       group by x.motivo`,
+       group by 1`,
       [demoId, r.desde, r.hasta],
     )
   ).rows;

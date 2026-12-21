@@ -1,6 +1,6 @@
 {
   "name": "cupos-que-no-se-pierden",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Herramienta para recuperar cupos por no-show (challenge Clínica UC Christus)",
   "type": "module",
@@ -14,10 +14,14 @@
   ],
   "scripts": {
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "db:levantar": "docker compose up -d db --wait"
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e/tsconfig.json",
+    "db:levantar": "docker compose up -d db --wait",
+    "pree2e": "npm run build -w @cupos/backend && npm run build -w @cupos/frontend",
+    "e2e": "playwright test -c e2e"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "typescript": "^7.1.2",

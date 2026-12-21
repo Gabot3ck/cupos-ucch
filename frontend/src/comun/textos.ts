@@ -1,4 +1,4 @@
-import type { Accion, EstadoCita, EstadoCupo, EstadoOferta, MotivoRegistrado } from '@cupos/compartido';
+import type { Accion, EstadoCita, EstadoCupo, EstadoOferta, MotivoCancelacion, MotivoRegistrado } from '@cupos/compartido';
 
 // Nombres que lee la secretaria. Un valor nuevo en la API no compila hasta tener el suyo.
 
@@ -36,10 +36,14 @@ export const ESTADO_OFERTA: Record<EstadoOferta, string> = {
   sin_efecto: 'Sin efecto: aceptó otro cupo',
 };
 
+/** Motivos que se pueden elegir al cancelar, en el orden en que se muestran. */
+export const MOTIVOS_CANCELACION = ['otra_hora', 'no_puede_asistir', 'ya_no_necesita', 'error_agendamiento', 'otro'] as const satisfies readonly MotivoCancelacion[];
+
 export const MOTIVO: Record<MotivoRegistrado, string> = {
-  aviso_paciente: 'Aviso del paciente',
-  salud: 'Salud',
-  transporte: 'Transporte',
+  otra_hora: 'Pide otra hora',
+  no_puede_asistir: 'No puede asistir',
+  ya_no_necesita: 'Ya no necesita la atención',
+  error_agendamiento: 'Error de agendamiento',
   otro: 'Otro',
   sin_informacion: 'Sin información',
 };

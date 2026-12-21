@@ -59,11 +59,11 @@ const Ficha = ({ cupoId }: { cupoId: string }) => {
   const error = ofrecer.error ?? responder.error;
   return (
     <article>
-      <h2 className="text-xl font-semibold lg:text-2xl">{`${cupo.especialidad}, ${diaLargo(cupo.inicio)} a las ${hora(cupo.inicio)}`}</h2>
+      <h2 className="text-xl font-semibold">{`${cupo.especialidad}, ${diaLargo(cupo.inicio)} a las ${hora(cupo.inicio)}`}</h2>
       <p className="mt-1 text-texto-2">
         {`Box ${cupo.box}, ${cupo.profesionalId}. Liberado el ${diaCorto(cupo.liberadoEn)} a las ${hora(cupo.liberadoEn)}.`}
       </p>
-      <Turno datos={datos} ocupado={ofrecer.isPending || responder.isPending} alOfrecer={alOfrecer} alResponder={alResponder} />
+      <Turno datos={datos} ocupado={ofrecer.ocupado || responder.ocupado} alOfrecer={alOfrecer} alResponder={alResponder} />
       {error ? <Aviso tipo="error">{error.message}</Aviso> : null}
       <p role="status" className={mensaje ? 'border-l-4 border-azul bg-halo px-4 py-3 font-medium' : 'sr-only'}>
         {mensaje}

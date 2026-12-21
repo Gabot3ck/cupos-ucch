@@ -12,7 +12,7 @@ const CUPO = 'CIT-0068'; // Cardiología, 17-12 10:00
 const CARDIOLOGIA = 3;
 
 const cancelar = (d: ClienteDemo, citaId: string) =>
-  d.post(`/api/citas/${citaId}/estado`, { estado: 'cancelada', motivo: 'aviso_paciente', ...SEC }).expect(200);
+  d.post(`/api/citas/${citaId}/estado`, { estado: 'cancelada', motivo: 'otra_hora', ...SEC }).expect(200);
 const demoConCupo = async () => {
   const d = await nuevaDemo(app);
   await cancelar(d, CUPO);
@@ -167,6 +167,39 @@ describe('aceptar', () => {
 });
 
 describe('rechazar o no contestar', () => {
+  it('si rechazó otro cupo de ese día, sigue primero y se avisa a qué hora', async () => {
+    const d = await demoConCupo();
+    await responder(d, await ofertaA(d, 'PAC-022'), 'rechaza').expect(200);
+    await cancelar(d, 'CIT-0077'); // Cardiología, 17-12 10:30
+    expect((await candidatos(d, 'CIT-0077')).elegibles[0]).toMatchObject({
+      pacienteId: 'PAC-022',
+      respondioEseDia: { respuesta: 'rechaza', inicio: '2026-12-17T10:00' },
+    });
+    // Otro día no se avisa.
+    expect((await candidatos(d, await otroCupo(d))).elegibles[0]).toMatchObject({ pacienteId: 'PAC-022', respondioEseDia: null });
+  });
+
+
+  it('si la cita recuperada se cancela, el cupo nuevo salta a quienes ya rechazaron o no contestaron esa hora', async () => {
+    const d = await demoConCupo();
+    const [primero, segundo, tercero, cuarto] = (await candidatos(d)).elegibles.map((e) => e.pacienteId);
+    const uno = await ofertaA(d, primero!);
+    const dos = (await responder(d, uno, 'rechaza').expect(200)).body.siguienteOferta;
+    const tres = (await responder(d, dos, 'no_contesta').expect(200)).body.siguienteOferta;
+    expect(tres.pacienteId).toBe(tercero);
+    await responder(d, tres, 'acepta').expect(200);
+    await cancelar(d, 'CIT-1001');
+    const nuevo = await candidatos(d, 'CIT-1001');
+    expect(nuevo.elegibles[0]?.pacienteId).toBe(cuarto);
+    expect(nuevo.saltados.filter((s) => s.motivo === 'ofrecido_esa_hora').map((s) => s.pacienteId).sort()).toEqual([primero, segundo].sort());
+    // Y si también se cancela la segunda recuperación, siguen saltados.
+    await responder(d, await ofertaA(d, cuarto!, 'CIT-1001'), 'acepta').expect(200);
+    await cancelar(d, 'CIT-1002');
+    expect((await candidatos(d, 'CIT-1002')).saltados.filter((s) => s.motivo === 'ofrecido_esa_hora').map((s) => s.pacienteId).sort())
+      .toEqual([primero, segundo].sort());
+  });
+
+
   it('pasa por toda la lista, sin repetir a nadie, hasta quedar sin candidatos', async () => {
     const d = await demoConCupo();
     const esperado = (await candidatos(d)).elegibles.map((e) => e.pacienteId);

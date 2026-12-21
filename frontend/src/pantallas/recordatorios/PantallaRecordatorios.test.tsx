@@ -55,7 +55,7 @@ describe('recordatorios', () => {
     const { usuario } = abrir({ 'POST /api/citas/CIT-0047/estado': { cita: CONFIRMADA, cupoLiberado: true, cupoId: 'CIT-0047' } });
     await usuario.click(await screen.findByRole('button', { name: 'Cancelar a PAC-124' }));
     const d = within(screen.getByRole('dialog', { name: 'Cita de PAC-124, 14:30' }));
-    await usuario.click(d.getByRole('radio', { name: 'Salud' }));
+    await usuario.click(d.getByRole('radio', { name: 'No puede asistir' }));
     await usuario.click(d.getByRole('button', { name: 'Cancelar la cita' }));
     expect(await d.findByRole('link', { name: 'Ofrecer el cupo' })).toHaveAttribute('href', '/cupos/CIT-0047');
   });
@@ -69,7 +69,7 @@ describe('recordatorios', () => {
   it('sin pendientes lo dice, y permite ver otro día', async () => {
     const { api, usuario } = abrir({}, []);
     expect(await screen.findByText('No quedan citas por recordar este día.')).toBeInTheDocument();
-    await usuario.click(screen.getByRole('button', { name: 'jueves 17 de diciembre' }));
+    await usuario.click(screen.getByRole('button', { name: 'jue 17-12' }));
     await waitFor(() => expect(api.de('GET /api/recordatorios?fecha=2026-12-17')).toHaveLength(1));
   });
 });

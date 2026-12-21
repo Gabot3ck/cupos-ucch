@@ -6,7 +6,7 @@ import { FallaDeCarga } from '../../comun/FallaDeCarga';
 import { DIAS_AGENDA, diaCorto } from '../../comun/fechas';
 import { Seccion } from '../../comun/Seccion';
 import { Selector } from '../../comun/Selector';
-import { MOTIVO } from '../../comun/textos';
+import { MOTIVO, MOTIVOS_CANCELACION } from '../../comun/textos';
 import { usarTitulo } from '../../comun/titulo';
 import { BarraResultado, Barras } from './Graficos';
 import { HistorialOfertas } from './HistorialOfertas';
@@ -27,7 +27,7 @@ const Resumen = ({ panel }: { panel: Panel }) => {
   return (
     <div className="grid gap-4">
       <div>
-        <p className="text-2xl font-semibold text-morado lg:text-3xl">
+        <p className="text-3xl font-semibold text-morado">
           {`${recuperados === 1 ? 'Se recuperó' : 'Se recuperaron'} ${recuperados} de ${liberados} cupos (${Math.round(recuperacion * 100)} %)`}
         </p>
         {enCurso > 0 ? <p className="mt-1">{`${enCurso} todavía se ${enCurso === 1 ? 'puede' : 'pueden'} recuperar.`}</p> : null}
@@ -51,7 +51,7 @@ const Motivos = ({ motivosPerdida, motivosCancelacion }: Panel) => (
     </Seccion>
     <Seccion titulo="Por qué se cancela" nivel="h2">
       <Barras
-        datos={(['aviso_paciente', 'salud', 'transporte', 'otro', 'sin_informacion'] as const).map((m) => ({
+        datos={([...MOTIVOS_CANCELACION, 'sin_informacion'] as const).map((m) => ({
           nombre: MOTIVO[m],
           valor: motivosCancelacion[m],
         }))}

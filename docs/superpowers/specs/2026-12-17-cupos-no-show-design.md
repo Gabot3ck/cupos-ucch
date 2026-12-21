@@ -134,7 +134,10 @@ aprobada por el usuario el 2026-12-19]**.
 **R2. Liberación.** Al cancelar, si `inicio - ahora >= 60 min` se crea un cupo.
 Con 60 minutos exactos se libera; con 59, no. El límite mira el momento de la
 cancelación: un cupo ya liberado se puede ofrecer hasta su hora de inicio. Al
-cancelar se pide un motivo: `aviso_paciente`, `salud`, `transporte`, `otro`
+cancelar se pide un motivo: `otra_hora`, `no_puede_asistir`, `ya_no_necesita`,
+`error_agendamiento`, `otro` (cambiados por el usuario el 2026-12-21: los
+anteriores `aviso_paciente`, `salud` y `transporte` se conservan en el historial y
+el panel los cuenta como `otro`)
 **[propuesta]**.
 
 **Cupos iniciales.** Las 5 citas futuras que vienen canceladas (CIT-0052, 0092,
@@ -159,7 +162,10 @@ o `no_contesta`, la misma transacción guarda la respuesta y crea la oferta a la
 siguiente persona elegible. Por eso CA2 espera 2 ofertas. Si no queda nadie, el
 cupo queda «sin candidatos». Quien rechaza o no contesta sigue en la lista para
 otros cupos. No hay segunda ronda para un mismo cupo: es la lectura literal de
-R5, y el README la menciona como mejora posible **[propuesta]**.
+R5, y el README la menciona como mejora posible **[propuesta]**. Si se cancela
+una cita recuperada, el cupo que nace salta a quienes rechazaron o no contestaron
+esa misma hora en los cupos anteriores de la cadena (pedido del usuario,
+2026-12-21): no tiene sentido volver a llamarlos por la hora que ya rechazaron.
 
 **Al aceptar [propuesta]:** en una transacción se guarda la respuesta, se crea
 una cita `agendada` con la hora, duración, profesional y box del cupo, tipo de

@@ -98,8 +98,63 @@ describe('EntrarADemo', () => {
       </Routes>,
       `/demo/${DEMO}`,
     );
-    expect(await screen.findByText(new RegExp(DEMO))).toBeInTheDocument();
+    expect(await screen.findByText(`${DEMO} 2026-12-16T12:00 SEC-01`)).toBeInTheDocument();
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/agenda');
     await waitFor(() => expect(api.de('GET /api/reloj').every((p) => p.demoId === DEMO)).toBe(true));
+  });
+});
+
+describe('enlaces dañados', () => {
+  const rutas = (
+    <Routes>
+      <Route path="/demo/:demoId" element={<EntrarADemo />} />
+      <Route path="/agenda" element={app} />
+    </Routes>
+  );
+
+  it.each(['01a28f0c…', `“${DEMO}”`, 'abc'])('%s: lo explica y permite volver a la demo propia', async (id) => {
+    const api = apiFalsa();
+    guardarDemo(OTRA_DEMO);
+    const { usuario } = montarSinDemo(rutas, `/demo/${encodeURIComponent(id)}`);
+    expect(await screen.findByRole('heading', { name: 'Esta demo no existe' })).toBeInTheDocument();
+    expect(api.de('GET /api/reloj')).toHaveLength(0);
+    await usuario.click(screen.getByRole('button', { name: 'Volver a mi demo' }));
+    expect(await screen.findByText(new RegExp(OTRA_DEMO))).toBeInTheDocument();
+  });
+
+  it('un enlace bien escrito a una demo que no existe conserva la propia', async () => {
+    apiFalsa({ 'GET /api/reloj': falla(404, 'DEMO_NO_EXISTE', 'Esta demo no existe.') });
+    guardarDemo(OTRA_DEMO);
+    montarSinDemo(rutas, `/demo/${DEMO}`);
+    expect(await screen.findByRole('button', { name: 'Volver a mi demo' })).toBeInTheDocument();
+    expect(leerDemo()).toBe(OTRA_DEMO);
+  });
+
+  it('sin conexión permite reintentar el enlace', async () => {
+    let hayRed = false;
+    apiFalsa({ 'GET /api/reloj': () => (hayRed ? RELOJ : SIN_RED) });
+    const { usuario } = montarSinDemo(rutas, `/demo/${DEMO}`);
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar');
+    expect(leerDemo()).toBeNull();
+    hayRed = true;
+    await usuario.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByText(`${DEMO} 2026-12-16T12:00 SEC-01`)).toBeInTheDocument();
+    expect(leerDemo()).toBe(DEMO);
+  });
+
+  it('una demo guardada ilegible no deja la aplicación bloqueada', async () => {
+    apiFalsa({ 'POST /api/demos': CREADA });
+    guardarDemo('01a28f0c…');
+    montarSinDemo(app);
+    expect(await screen.findByText(`${DEMO} 2026-12-16T12:00 SEC-01`)).toBeInTheDocument();
+  });
+});
+
+describe('secretaria guardada', () => {
+  it.each(['SEC-99', ''])('«%s» no existe: usa la primera de la lista', async (id) => {
+    guardarSecretaria(id);
+    apiFalsa();
+    montar(<Sonda />);
+    expect(await screen.findByText(`${DEMO} 2026-12-16T12:00 SEC-01`)).toBeInTheDocument();
   });
 });

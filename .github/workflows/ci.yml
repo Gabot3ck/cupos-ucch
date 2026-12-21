@@ -29,6 +29,32 @@ jobs:
       - name: Frontend (cobertura ≥ 80 %)
         run: npm run test -w @cupos/frontend -- --coverage
 
+  e2e:
+    name: E2E y accesibilidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: PostgreSQL
+        run: docker compose up -d db --wait
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Guardar el informe si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-e2e
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   imagenes:
     name: Imágenes de producción
     runs-on: ubuntu-latest

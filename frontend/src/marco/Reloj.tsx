@@ -51,7 +51,7 @@ export const Reloj = () => {
             <Boton
               key={texto}
               variante="secundario"
-              disabled={adelantar.isPending || maximo === undefined || destino > maximo}
+              disabled={adelantar.ocupado || maximo === undefined || destino > maximo}
               onClick={() => ir(destino)}
             >
               {texto}
@@ -71,7 +71,7 @@ export const Reloj = () => {
               className="min-h-11 rounded border border-texto-2 px-3 font-normal"
             />
           </label>
-          <Boton type="submit" disabled={adelantar.isPending}>
+          <Boton type="submit" disabled={adelantar.ocupado}>
             Ir a esa hora
           </Boton>
         </form>
