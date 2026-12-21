@@ -112,6 +112,8 @@ Donde el enunciado no define, se decidió:
 | Cupo que nace de una cita recuperada | Salta a quienes rechazaron o no contestaron esa misma hora en los cupos anteriores; para otros horarios siguen en la lista |
 | La persona acepta | Se crea su cita y sale de la lista; sus otras ofertas abiertas quedan sin efecto |
 | La persona rechaza o no contesta | Sigue en la lista para otros cupos, sin segunda ronda en el mismo |
+| Rechazó o no contestó otro cupo ese mismo día | Conserva su lugar; la pantalla avisa a qué hora, para preguntarle si otra hora le acomoda |
+| Motivo de cancelación | Pide otra hora, No puede asistir, Ya no necesita la atención, Error de agendamiento u Otro: cada uno sugiere una acción distinta a la jefa |
 
 El detalle está en el
 [diseño](docs/superpowers/specs/2026-12-17-cupos-no-show-design.md).
@@ -181,6 +183,16 @@ los despliegues. La IA escribió el código y las pruebas. Para no confiar a cie
 - Por el enunciado: login real, envío de llamadas o mensajes y ficha clínica.
 - Por decisión: crear o reagendar citas a mano, editar la lista de espera, cupos por
   ausencia del profesional y una segunda ronda de ofertas para el mismo cupo.
+
+**Mejoras propuestas:**
+
+- **Ofrecer otro día al rechazar.** Hoy las respuestas son las tres del enunciado:
+  aceptó, rechazó o no contestó. Al rechazar, se podría registrar qué días u
+  horarios le acomodan a la persona y ofrecerle primero esos cupos, o reagendarla
+  de inmediato.
+- **Aprovechar el aviso del mismo día.** La pantalla ya avisa si la persona
+  rechazó o no contestó otro cupo ese día. Con la preferencia anterior, el sistema
+  podría saltarla solo cuando la hora nueva tampoco le acomoda.
 
 **Detalles menores conocidos:**
 

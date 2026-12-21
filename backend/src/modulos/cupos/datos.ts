@@ -59,6 +59,22 @@ export const ofrecidosEnCuposAnteriores = async (
     )
   ).rows;
 
+/** Ofertas que se rechazaron o no se contestaron, con la hora de su cupo. */
+export const respuestasNegativas = async (
+  c: Consulta,
+  demoId: string,
+): Promise<readonly { readonly cupoId: string; readonly pacienteId: string; readonly respuesta: 'rechaza' | 'no_contesta'; readonly inicio: HoraLocal }[]> =>
+  (
+    await c.query<{ cupoId: string; pacienteId: string; respuesta: 'rechaza' | 'no_contesta'; inicio: HoraLocal }>(
+      `select o.cupo_id as "cupoId", o.paciente_id as "pacienteId", r.respuesta, c.inicio
+       from ofertas o
+       join respuestas_oferta r on r.demo_id = o.demo_id and r.oferta_id = o.id
+       join citas c on c.demo_id = o.demo_id and c.cita_id = o.cupo_id
+       where o.demo_id = $1 and r.respuesta in ('rechaza', 'no_contesta')`,
+      [demoId],
+    )
+  ).rows;
+
 /**
  * Bloquea el cupo hasta el fin de la transacción; false si no existe. Bloquea la
  * fila de su cita cancelada (una por cupo), porque la app no tiene permiso para

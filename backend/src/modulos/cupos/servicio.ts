@@ -4,8 +4,9 @@ import type { Consulta } from '../../db/pool.js';
 import { exito, fallo, type Resultado } from '../../dominio/resultado.js';
 import type { DemoActual } from '../../http/openapi.js';
 import { leerOfertas, ofertasAbiertas } from '../ofertas/datos.js';
-import { citasActivasEntre, leerCupos, listaEnEspera, ofrecidosEnCuposAnteriores } from './datos.js';
+import { citasActivasEntre, leerCupos, listaEnEspera, ofrecidosEnCuposAnteriores, respuestasNegativas } from './datos.js';
 import { calcularCandidatos, type Candidatos } from './dominio/candidatos.js';
+import { fechaDe } from '../../dominio/tiempo.js';
 import { estadoCupo } from './dominio/estado-cupo.js';
 import { explicarPrimero } from './dominio/explicacion.js';
 
@@ -35,6 +36,7 @@ const cargarCupos = async (c: Consulta, demo: DemoActual, cupoId: string | null 
   const ofertas = await leerOfertas(c, demo.id, cupoId === null ? {} : { cupoId });
   const abiertas = await ofertasAbiertas(c, demo.id, demo.ahora);
   const anteriores = await ofrecidosEnCuposAnteriores(c, demo.id, cupoId);
+  const negativas = await respuestasNegativas(c, demo.id);
 
   return filas.map((fila) => {
     const propias = ofertas.filter((o) => o.cupoId === fila.cupoId);
@@ -45,6 +47,7 @@ const cargarCupos = async (c: Consulta, demo: DemoActual, cupoId: string | null 
       yaOfrecidos: propias.map((o) => o.pacienteId),
       ofrecidosEsaHora: anteriores.filter((x) => x.cupoId === fila.cupoId).map((x) => x.pacienteId),
       conOfertaAbierta: abiertas.filter((o) => o.cupoId !== fila.cupoId).map((o) => o.pacienteId),
+      respuestasEseDia: negativas.filter((x) => x.cupoId !== fila.cupoId && fechaDe(x.inicio) === fechaDe(fila.inicio)),
       ahora: demo.ahora,
     });
     const abierta = propias.find((o) => o.estado === 'pendiente');

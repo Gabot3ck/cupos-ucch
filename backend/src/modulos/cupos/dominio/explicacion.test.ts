@@ -11,6 +11,7 @@ const elegible = (pacienteId: string, cambios: Partial<Elegible> = {}): Elegible
   posicion: 1,
   diasEsperando: 18,
   otraOfertaAbierta: false,
+  respondioEseDia: null,
   ...cambios,
 });
 const explicar = (...elegibles: Elegible[]) => explicarPrimero({ elegibles, saltados: [] });

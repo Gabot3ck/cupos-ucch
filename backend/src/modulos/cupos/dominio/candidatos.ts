@@ -17,7 +17,11 @@ export type Elegible = EntradaLista & {
   readonly posicion: number;
   readonly diasEsperando: number;
   readonly otraOfertaAbierta: boolean;
+  /** La última vez que rechazó o no contestó otro cupo de ese mismo día: no excluye, solo avisa. */
+  readonly respondioEseDia: RespuestaEseDia | null;
 };
+/** Respuesta negativa a otro cupo del mismo día. */
+export type RespuestaEseDia = { readonly respuesta: 'rechaza' | 'no_contesta'; readonly inicio: HoraLocal };
 export type Saltado = EntradaLista & {
   readonly motivo: 'otro_centro' | 'cita_a_esa_hora' | 'ya_ofrecido' | 'ofrecido_esa_hora';
   readonly citaConflicto: string | null;
@@ -38,6 +42,8 @@ export type EntradaCandidatos = {
   readonly ofrecidosEsaHora: readonly string[];
   /** Pacientes con una oferta sin responder de otro cupo. */
   readonly conOfertaAbierta: readonly string[];
+  /** Respuestas negativas de cada persona a otros cupos del mismo día que este. */
+  readonly respuestasEseDia: readonly (RespuestaEseDia & { readonly pacienteId: string })[];
   readonly ahora: HoraLocal;
 };
 
@@ -59,6 +65,11 @@ export const calcularCandidatos = (e: EntradaCandidatos): Candidatos => {
   const yaOfrecidos = new Set(e.yaOfrecidos);
   const ofrecidosEsaHora = new Set(e.ofrecidosEsaHora);
   const conOfertaAbierta = new Set(e.conOfertaAbierta);
+  const ultimaRespuesta = new Map<string, RespuestaEseDia>();
+  for (const { pacienteId, respuesta, inicio } of e.respuestasEseDia) {
+    const previa = ultimaRespuesta.get(pacienteId);
+    if (previa === undefined || inicio > previa.inicio) ultimaRespuesta.set(pacienteId, { respuesta, inicio });
+  }
   const conflictos = new Map(e.citasActivas.filter((c) => seSolapan(c, e.cupo)).map((c) => [c.pacienteId, c.citaId]));
 
   const motivoDeSalto = (p: EntradaLista): Pick<Saltado, 'motivo' | 'citaConflicto'> | null => {
@@ -83,6 +94,7 @@ export const calcularCandidatos = (e: EntradaCandidatos): Candidatos => {
         posicion: i + 1,
         diasEsperando: diasEntre(persona.fechaIngreso, hoy),
         otraOfertaAbierta: conOfertaAbierta.has(persona.pacienteId),
+        respondioEseDia: ultimaRespuesta.get(persona.pacienteId) ?? null,
       })),
     saltados: evaluados.flatMap(({ persona, salto }) => (salto === null ? [] : [{ ...persona, ...salto }])),
   };

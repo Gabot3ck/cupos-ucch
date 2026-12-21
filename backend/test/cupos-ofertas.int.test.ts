@@ -167,6 +167,19 @@ describe('aceptar', () => {
 });
 
 describe('rechazar o no contestar', () => {
+  it('si rechazó otro cupo de ese día, sigue primero y se avisa a qué hora', async () => {
+    const d = await demoConCupo();
+    await responder(d, await ofertaA(d, 'PAC-022'), 'rechaza').expect(200);
+    await cancelar(d, 'CIT-0077'); // Cardiología, 17-12 10:30
+    expect((await candidatos(d, 'CIT-0077')).elegibles[0]).toMatchObject({
+      pacienteId: 'PAC-022',
+      respondioEseDia: { respuesta: 'rechaza', inicio: '2026-12-17T10:00' },
+    });
+    // Otro día no se avisa.
+    expect((await candidatos(d, await otroCupo(d))).elegibles[0]).toMatchObject({ pacienteId: 'PAC-022', respondioEseDia: null });
+  });
+
+
   it('si la cita recuperada se cancela, el cupo nuevo salta a quienes ya rechazaron o no contestaron esa hora', async () => {
     const d = await demoConCupo();
     const [primero, segundo, tercero, cuarto] = (await candidatos(d)).elegibles.map((e) => e.pacienteId);

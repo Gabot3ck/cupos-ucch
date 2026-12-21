@@ -48,6 +48,7 @@ const candidatosAlCancelar = (citaId: string) => {
     citasActivas: citas.filter((c) => c.estado !== 'cancelada' && c.citaId !== citaId),
     yaOfrecidos: [],
     ofrecidosEsaHora: [],
+    respuestasEseDia: [],
     conOfertaAbierta: [],
     ahora: AHORA,
   });
@@ -69,6 +70,7 @@ describe('criterios de aceptación', () => {
       citasActivas: [],
       yaOfrecidos: [],
       ofrecidosEsaHora: [],
+      respuestasEseDia: [],
       conOfertaAbierta: [],
       ahora: AHORA,
     });

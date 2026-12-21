@@ -121,7 +121,15 @@ const PersonaEnEspera = z.object({
 export const CandidatosCupo = z.object({
   cupo: CupoResumen,
   elegibles: z.array(
-    PersonaEnEspera.extend({ posicion: z.number().int(), diasEsperando: z.number().int(), otraOfertaAbierta: z.boolean() }),
+    PersonaEnEspera.extend({
+      posicion: z.number().int(),
+      diasEsperando: z.number().int(),
+      otraOfertaAbierta: z.boolean(),
+      respondioEseDia: z
+        .object({ respuesta: z.enum(['rechaza', 'no_contesta']), inicio: HoraLocal })
+        .nullable()
+        .meta({ description: 'La última vez que rechazó o no contestó otro cupo de ese día; solo avisa' }),
+    }),
   ),
   saltados: z.array(
     PersonaEnEspera.extend({ motivo: z.enum(['otro_centro', 'cita_a_esa_hora', 'ya_ofrecido', 'ofrecido_esa_hora']), citaConflicto: z.string().nullable() }),

@@ -15,7 +15,7 @@ const enEspera = (pacienteId: string, prioridad: 'Alta' | 'Media' | 'Baja', fech
 const P022 = enEspera('PAC-022', 'Alta', '2026-11-28');
 const P014 = enEspera('PAC-014', 'Alta', '2026-12-01');
 const P031 = enEspera('PAC-031', 'Media', '2026-11-20');
-const elegible = (p: typeof P022, posicion: number, diasEsperando: number, otraOfertaAbierta = false) => ({ ...p, posicion, diasEsperando, otraOfertaAbierta });
+const elegible = (p: typeof P022, posicion: number, diasEsperando: number, otraOfertaAbierta = false) => ({ ...p, posicion, diasEsperando, otraOfertaAbierta, respondioEseDia: null });
 const OTRO_CENTRO = { ...enEspera('PAC-070', 'Alta', '2026-10-15', 'CEN-02'), motivo: 'otro_centro' as const, citaConflicto: null };
 const yaOfrecido = (p: typeof P022) => ({ ...p, motivo: 'ya_ofrecido' as const, citaConflicto: null });
 const oferta = (ofertaId: string, pacienteId: string, estado: EstadoOferta): OfertaHistorial => ({
@@ -83,6 +83,15 @@ describe('a quién corresponde', () => {
   it('avisa si la persona tiene otra oferta abierta', async () => {
     abrir({ ...LIBRE, elegibles: [elegible(P022, 1, 18, true), elegible(P014, 2, 15)] });
     expect((await turno()).getByText('Tiene otra oferta abierta')).toBeInTheDocument();
+  });
+
+  it('avisa si la persona rechazó o no contestó otro cupo de ese día', async () => {
+    const rechazo = { ...elegible(P022, 1, 18), respondioEseDia: { respuesta: 'rechaza' as const, inicio: '2026-12-17T09:00' } };
+    const silencio = { ...elegible(P014, 2, 15), respondioEseDia: { respuesta: 'no_contesta' as const, inicio: '2026-12-17T08:30' } };
+    abrir({ ...LIBRE, elegibles: [rechazo, silencio] });
+    expect((await turno()).getByText('Ese día rechazó el cupo de las 09:00')).toBeInTheDocument();
+    const fila = screen.getAllByRole('row').find((f) => f.textContent?.includes('PAC-014'))!;
+    expect(fila).toHaveTextContent('No contestó por el de las 08:30');
   });
 
   it('con una oferta abierta no le atribuye la explicación de la persona siguiente', async () => {
