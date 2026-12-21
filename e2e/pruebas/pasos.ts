@@ -13,7 +13,7 @@ export const liberarCupo = async (page: Page) => {
   await page.goto('/agenda?fecha=2026-12-17');
   await citaDeCardiologia(page).getByRole('button', { name: 'Cancelar a PAC-200' }).click();
   const dialogo = page.getByRole('dialog', { name: 'Cita de PAC-200, 10:00' });
-  await dialogo.getByRole('radio', { name: 'Salud' }).check();
+  await dialogo.getByRole('radio', { name: 'No puede asistir' }).check();
   await dialogo.getByRole('button', { name: 'Cancelar la cita' }).click();
   await dialogo.getByRole('link', { name: 'Ofrecer el cupo' }).click();
 };

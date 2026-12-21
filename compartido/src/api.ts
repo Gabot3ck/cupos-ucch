@@ -182,7 +182,14 @@ export const Panel = z.object({
     cancelacionesTardias: Conteo.meta({ description: 'Canceladas con menos de 60 minutos: no liberan cupo' }),
     vencidosSinRecuperar: Conteo.meta({ description: 'Perdidos sin contar los de cancelación tardía: un motivo por hora' }),
   }),
-  motivosCancelacion: z.object({ aviso_paciente: Conteo, salud: Conteo, transporte: Conteo, otro: Conteo, sin_informacion: Conteo }),
+  motivosCancelacion: z.object({
+    otra_hora: Conteo,
+    no_puede_asistir: Conteo,
+    ya_no_necesita: Conteo,
+    error_agendamiento: Conteo,
+    otro: Conteo,
+    sin_informacion: Conteo,
+  }),
 });
 export type Panel = z.infer<typeof Panel>;
 

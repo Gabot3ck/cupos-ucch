@@ -44,9 +44,10 @@ export const verPanel = async (pool: pg.Pool, demo: DemoActual, consulta: Consul
       vencidosSinRecuperar,
     },
     motivosCancelacion: {
-      aviso_paciente: totalDe('aviso_paciente'),
-      salud: totalDe('salud'),
-      transporte: totalDe('transporte'),
+      otra_hora: totalDe('otra_hora'),
+      no_puede_asistir: totalDe('no_puede_asistir'),
+      ya_no_necesita: totalDe('ya_no_necesita'),
+      error_agendamiento: totalDe('error_agendamiento'),
       otro: totalDe('otro'),
       sin_informacion: totalDe('sin_informacion'),
     },

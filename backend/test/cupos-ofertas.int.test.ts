@@ -12,7 +12,7 @@ const CUPO = 'CIT-0068'; // Cardiología, 17-12 10:00
 const CARDIOLOGIA = 3;
 
 const cancelar = (d: ClienteDemo, citaId: string) =>
-  d.post(`/api/citas/${citaId}/estado`, { estado: 'cancelada', motivo: 'aviso_paciente', ...SEC }).expect(200);
+  d.post(`/api/citas/${citaId}/estado`, { estado: 'cancelada', motivo: 'otra_hora', ...SEC }).expect(200);
 const demoConCupo = async () => {
   const d = await nuevaDemo(app);
   await cancelar(d, CUPO);

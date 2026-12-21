@@ -134,7 +134,10 @@ aprobada por el usuario el 2026-12-19]**.
 **R2. Liberación.** Al cancelar, si `inicio - ahora >= 60 min` se crea un cupo.
 Con 60 minutos exactos se libera; con 59, no. El límite mira el momento de la
 cancelación: un cupo ya liberado se puede ofrecer hasta su hora de inicio. Al
-cancelar se pide un motivo: `aviso_paciente`, `salud`, `transporte`, `otro`
+cancelar se pide un motivo: `otra_hora`, `no_puede_asistir`, `ya_no_necesita`,
+`error_agendamiento`, `otro` (cambiados por el usuario el 2026-12-21: los
+anteriores `aviso_paciente`, `salud` y `transporte` se conservan en el historial y
+el panel los cuenta como `otro`)
 **[propuesta]**.
 
 **Cupos iniciales.** Las 5 citas futuras que vienen canceladas (CIT-0052, 0092,

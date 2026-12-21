@@ -8,7 +8,7 @@ afterAll(async () => {
 
 const app = appPrueba();
 const SEC = { secretariaId: 'SEC-01' };
-const CANCELAR = { estado: 'cancelada', motivo: 'aviso_paciente', ...SEC };
+const CANCELAR = { estado: 'cancelada', motivo: 'otra_hora', ...SEC };
 
 const agenda = async (d: ClienteDemo, fecha: string): Promise<CitaAgenda[]> =>
   (await d.get(`/api/agenda?fecha=${fecha}`).expect(200)).body.citas;
@@ -80,7 +80,7 @@ describe('POST /api/citas/:id/estado', () => {
     expect(r.body).toMatchObject({ cita: { citaId: 'CIT-0068', estado: 'cancelada', acciones: [] }, cupoLiberado: true, cupoId: 'CIT-0068' });
     expect(await cuposDe(d, 'CIT-0068')).toEqual([{ liberado_sim: '2026-12-16T12:00' }]);
     expect(await cambios(d, 'CIT-0068')).toEqual([
-      { de: 'confirmada', a: 'cancelada', motivo: 'aviso_paciente', secretaria_id: 'SEC-01', en_sim: '2026-12-16T12:00' },
+      { de: 'confirmada', a: 'cancelada', motivo: 'otra_hora', secretaria_id: 'SEC-01', en_sim: '2026-12-16T12:00' },
     ]);
   });
 
@@ -111,8 +111,8 @@ describe('POST /api/citas/:id/estado', () => {
     const d = await nuevaDemo(app);
     const sin = await d.post('/api/citas/CIT-0068/estado', { estado: 'cancelada', ...SEC }).expect(400);
     expect(sin.body.mensaje).toContain('motivo');
-    expect(sin.body.mensaje).toContain('aviso_paciente');
-    const sobra = await d.post('/api/citas/CIT-0068/estado', { estado: 'llego', motivo: 'salud', ...SEC }).expect(400);
+    expect(sin.body.mensaje).toContain('otra_hora');
+    const sobra = await d.post('/api/citas/CIT-0068/estado', { estado: 'llego', motivo: 'no_puede_asistir', ...SEC }).expect(400);
     expect(sobra.body.mensaje).toContain('motivo');
   });
 

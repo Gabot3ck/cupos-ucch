@@ -106,18 +106,18 @@ describe('cancelar', () => {
   it('si libera el cupo, lleva a ofrecerlo', async () => {
     const { api, usuario } = abrir({ 'POST /api/citas/CIT-0046/estado': cancelada('CIT-0046', 'CIT-0046') });
     const dialogo = await abrirCita(usuario, 'PAC-101');
-    await usuario.click(dialogo.getByRole('radio', { name: 'Salud' }));
+    await usuario.click(dialogo.getByRole('radio', { name: 'No puede asistir' }));
     await usuario.click(dialogo.getByRole('button', { name: 'Cancelar la cita' }));
     expect(await dialogo.findByText('Cupo liberado')).toBeInTheDocument();
     expect(dialogo.getByRole('link', { name: 'Ofrecer el cupo' })).toHaveAttribute('href', '/cupos/CIT-0046');
-    expect(api.de('POST /api/citas/CIT-0046/estado')[0]?.cuerpo).toEqual({ estado: 'cancelada', motivo: 'salud', secretariaId: 'SEC-01' });
+    expect(api.de('POST /api/citas/CIT-0046/estado')[0]?.cuerpo).toEqual({ estado: 'cancelada', motivo: 'no_puede_asistir', secretariaId: 'SEC-01' });
   });
 
   it('CA3: con menos de 60 minutos explica que no se libera el cupo', async () => {
     const soloCancelar = { ...CONFIRMADA, acciones: ['cancelada' as const] };
     const { usuario } = abrir({ 'POST /api/citas/CIT-0046/estado': cancelada('CIT-0046', null) }, '/agenda', [soloCancelar]);
     const dialogo = await abrirCita(usuario, 'PAC-101', /^Cancelar/);
-    await usuario.click(dialogo.getByRole('radio', { name: 'Transporte' }));
+    await usuario.click(dialogo.getByRole('radio', { name: 'Error de agendamiento' }));
     await usuario.click(dialogo.getByRole('button', { name: 'Cancelar la cita' }));
     expect(await dialogo.findByText('La cita se canceló con menos de 60 minutos: no se libera el cupo.')).toBeInTheDocument();
     expect(dialogo.queryByRole('link')).not.toBeInTheDocument();

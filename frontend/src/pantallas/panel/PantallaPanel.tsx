@@ -6,7 +6,7 @@ import { FallaDeCarga } from '../../comun/FallaDeCarga';
 import { DIAS_AGENDA, diaCorto } from '../../comun/fechas';
 import { Seccion } from '../../comun/Seccion';
 import { Selector } from '../../comun/Selector';
-import { MOTIVO } from '../../comun/textos';
+import { MOTIVO, MOTIVOS_CANCELACION } from '../../comun/textos';
 import { usarTitulo } from '../../comun/titulo';
 import { BarraResultado, Barras } from './Graficos';
 import { HistorialOfertas } from './HistorialOfertas';
@@ -51,7 +51,7 @@ const Motivos = ({ motivosPerdida, motivosCancelacion }: Panel) => (
     </Seccion>
     <Seccion titulo="Por qué se cancela" nivel="h2">
       <Barras
-        datos={(['aviso_paciente', 'salud', 'transporte', 'otro', 'sin_informacion'] as const).map((m) => ({
+        datos={([...MOTIVOS_CANCELACION, 'sin_informacion'] as const).map((m) => ({
           nombre: MOTIVO[m],
           valor: motivosCancelacion[m],
         }))}
