@@ -61,7 +61,7 @@ export const PantallaAgenda = () => {
       );
     }
     const Vista = ancha ? Grilla : ListaPorHora;
-    return <Vista citas={visibles} tarjeta={tarjeta} />;
+    return <Vista citas={visibles} tarjeta={tarjeta} columnas={new Set(citas.map((c) => c.box)).size} />;
   };
 
   return (

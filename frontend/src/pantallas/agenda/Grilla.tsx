@@ -2,15 +2,32 @@ import type { ReactNode } from 'react';
 import type { CitaAgenda } from '@cupos/compartido';
 import { hora } from '../../comun/fechas';
 
-type Props = { readonly citas: readonly CitaAgenda[]; readonly tarjeta: (cita: CitaAgenda, conBox: boolean) => ReactNode };
+type Props = {
+  readonly citas: readonly CitaAgenda[];
+  readonly tarjeta: (cita: CitaAgenda, conBox: boolean) => ReactNode;
+  /** Boxes del día sin filtros: con un filtro, cada columna conserva el ancho que tenía. */
+  readonly columnas?: number;
+};
+
+// Deben coincidir con w-14 de la columna Hora y border-spacing-x-1 de la tabla.
+const HORA = '3.5rem';
+const SEPARACION_PX = 4;
+
+/** Ancho de una tabla con `n` de las `total` columnas de box, todas del mismo ancho. */
+const anchoTabla = (n: number, total: number): string =>
+  n >= total
+    ? '100%'
+    : `calc(${HORA} + ${n} * (100% - ${HORA} - ${SEPARACION_PX * (total + 2)}px) / ${total} + ${SEPARACION_PX * (n + 2)}px)`;
 
 const porHora = (citas: readonly CitaAgenda[]) => [...Map.groupBy(citas, (c) => hora(c.inicio))].toSorted(([a], [b]) => a.localeCompare(b));
 
 /** Una columna por box con su profesional, y una fila por hora. */
-export const Grilla = ({ citas, tarjeta }: Props) => {
+export const Grilla = ({ citas, tarjeta, columnas = 0 }: Props) => {
   const boxes = [...Map.groupBy(citas, (c) => c.box)].toSorted(([a], [b]) => a.localeCompare(b, 'es', { numeric: true }));
   return (
-    <table className="w-full table-fixed border-separate border-spacing-x-1 border-spacing-y-1 text-left">
+    <table
+      style={{ width: anchoTabla(boxes.length, Math.max(columnas, boxes.length)) }}
+      className="table-fixed border-separate border-spacing-x-1 border-spacing-y-1 text-left">
       <thead>
         <tr>
           <th scope="col" className="sticky top-0 z-1 w-14 rounded-l bg-morado p-2 text-sm font-semibold text-white">

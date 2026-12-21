@@ -120,3 +120,15 @@ test('los íconos del menú son más pequeños que su círculo, y los días tien
   const [a, b] = [(await dias.nth(0).boundingBox())!, (await dias.nth(1).boundingBox())!];
   expect(b.x - (a.x + a.width)).toBeGreaterThanOrEqual(16);
 });
+
+test('al filtrar la agenda, las citas mantienen su ancho', async ({ page }) => {
+  const ancho = async (ruta: string) => {
+    await page.goto(ruta);
+    const t = page.getByRole('article', { name: 'PAC-200, 10:00, box B1' });
+    await t.waitFor();
+    return (await t.boundingBox())!.width;
+  };
+  const sinFiltro = await ancho('/agenda?fecha=2026-12-17');
+  expect(await ancho('/agenda?fecha=2026-12-17&box=B1')).toBeCloseTo(sinFiltro, 0);
+  expect(await ancho('/agenda?fecha=2026-12-17&profesional=PROF-01')).toBeCloseTo(sinFiltro, 0);
+});
