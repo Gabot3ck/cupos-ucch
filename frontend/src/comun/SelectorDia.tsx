@@ -3,7 +3,7 @@ import { DIAS_AGENDA, diaCorto } from './fechas';
 
 /** Botones con los días de la agenda. */
 export const SelectorDia = ({ fecha, alElegir }: { fecha: Fecha; alElegir: (fecha: Fecha) => void }) => (
-  <div role="group" aria-label="Día" className="flex flex-wrap gap-2">
+  <div role="group" aria-label="Día" className="flex flex-wrap gap-2 lg:gap-4">
     {DIAS_AGENDA.map((dia) => (
       <button
         key={dia}

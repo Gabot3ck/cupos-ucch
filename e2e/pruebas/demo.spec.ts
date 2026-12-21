@@ -43,3 +43,12 @@ test('un enlace a una demo que no existe permite empezar otra', async ({ page })
   await page.getByRole('button', { name: 'Empezar una demo nueva' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /^Agenda del/ })).toBeVisible();
 });
+
+test('la pestaña lleva el escudo de la UC como ícono', async ({ page, request }) => {
+  await page.goto('/agenda');
+  for (const [rel, ruta] of [['icon', '/favicon-32.png'], ['apple-touch-icon', '/apple-touch-icon.png']] as const) {
+    await expect(page.locator(`link[rel="${rel}"]`)).toHaveAttribute('href', ruta);
+    const r = await request.get(ruta);
+    expect(r.headers()['content-type'], ruta).toBe('image/png');
+  }
+});

@@ -42,7 +42,12 @@ export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Prop
       className={`grid grow content-start gap-1 rounded border p-1.5 text-sm ${cerrada ? 'border-transparent bg-gris text-texto-2' : 'border-azul bg-white'}`}
     >
       <p className="text-base font-semibold text-texto tabular-nums">{cita.pacienteId}</p>
-      {conBox ? <p className="text-texto-2">{`Box ${cita.box}, ${cita.profesionalId}, ${cita.especialidad}`}</p> : null}
+      {conBox ? (
+        <p className="text-texto-2">
+          {`Box ${cita.box}, ${cita.profesionalId}`}
+          <span className="block">{cita.especialidad}</span>
+        </p>
+      ) : null}
       <Estado estado={cita.estado} />
       {cita.riesgo.enRiesgo ? (
         <p className="flex items-start gap-1.5 font-semibold text-morado">

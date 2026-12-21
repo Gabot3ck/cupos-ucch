@@ -90,3 +90,33 @@ test('el texto crece con la pantalla, sin bajar de 12 px ni achicar los botones'
     }
   }
 });
+
+test('la agenda del celular muestra dos citas por fila, sin cortar sus botones', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/agenda?fecha=2026-12-17');
+  const tarjetas = page.getByRole('region', { name: '10:00' }).getByRole('article');
+  await tarjetas.first().waitFor();
+  const cajas = await tarjetas.evaluateAll((ts) => ts.map((t) => t.getBoundingClientRect().toJSON() as DOMRect));
+  expect(cajas[1]!.top).toBe(cajas[0]!.top);
+  expect(cajas[1]!.left).toBeGreaterThan(cajas[0]!.right);
+  const cortados = await tarjetas.evaluateAll((ts) =>
+    ts.flatMap((t) => {
+      const c = t.getBoundingClientRect();
+      return [...t.querySelectorAll('button')].filter((b) => {
+        const r = b.getBoundingClientRect();
+        return r.left < c.left || r.right > c.right || b.scrollWidth > b.clientWidth + 1 || r.height < 44;
+      }).map((b) => b.textContent);
+    }),
+  );
+  expect(cortados).toEqual([]);
+  await expect(page.getByRole('article', { name: 'PAC-200, 10:00, box B1' })).toContainText('Box B1, PROF-01Cardiología');
+});
+
+test('los íconos del menú son más pequeños que su círculo, y los días tienen aire en escritorio', async ({ page }) => {
+  await page.goto('/agenda');
+  const icono = page.getByRole('navigation', { name: 'Principal' }).locator('svg').first();
+  expect((await icono.boundingBox())!.width).toBe(16);
+  const dias = page.getByRole('group', { name: 'Día' }).getByRole('button');
+  const [a, b] = [(await dias.nth(0).boundingBox())!, (await dias.nth(1).boundingBox())!];
+  expect(b.x - (a.x + a.width)).toBeGreaterThanOrEqual(16);
+});
