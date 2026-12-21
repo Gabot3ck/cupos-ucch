@@ -238,3 +238,19 @@ describe('demo compartida', () => {
     expect((await tarjeta('PAC-100')).queryByText('Cupo recuperado')).not.toBeInTheDocument();
   });
 });
+
+describe('marca de riesgo', () => {
+  it('solo aparece en citas que todavía pueden fallar', async () => {
+    const enRiesgo = { riesgo: { enRiesgo: true, inasistencias90: 2 } };
+    abrir({}, '/agenda', [
+      cita({ ...enRiesgo, citaId: 'C1', pacienteId: 'PAC-001', estado: 'agendada' }),
+      cita({ ...enRiesgo, citaId: 'C2', pacienteId: 'PAC-002', estado: 'confirmada', box: 'B1' }),
+      cita({ ...enRiesgo, citaId: 'C3', pacienteId: 'PAC-003', estado: 'atendida', box: 'B3' }),
+      cita({ ...enRiesgo, citaId: 'C4', pacienteId: 'PAC-004', estado: 'no_asistio', box: 'B4' }),
+      cita({ ...enRiesgo, citaId: 'C5', pacienteId: 'PAC-005', estado: 'cancelada', box: 'B5' }),
+      cita({ ...enRiesgo, citaId: 'C6', pacienteId: 'PAC-006', estado: 'llego', box: 'B6' }),
+    ]);
+    for (const p of ['PAC-001', 'PAC-002']) expect((await tarjeta(p)).getByText('Riesgo de inasistencia')).toBeInTheDocument();
+    for (const p of ['PAC-003', 'PAC-004', 'PAC-005', 'PAC-006']) expect((await tarjeta(p)).queryByText('Riesgo de inasistencia')).not.toBeInTheDocument();
+  });
+});

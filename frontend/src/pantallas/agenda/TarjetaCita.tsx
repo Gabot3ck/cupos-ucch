@@ -49,7 +49,8 @@ export const TarjetaCita = ({ cita, conBox = false, alElegir, alTerminar }: Prop
         </p>
       ) : null}
       <Estado estado={cita.estado} />
-      {cita.riesgo.enRiesgo ? (
+      {/* El riesgo sirve para anticipar: en una cita que ya pasó o se canceló no hay nada que hacer. */}
+      {cita.riesgo.enRiesgo && (cita.estado === 'agendada' || cita.estado === 'confirmada') ? (
         <p className="flex items-start gap-1.5 font-semibold text-morado">
           <Icono nombre="alerta" className="mt-0.5 size-4" />
           <span>Riesgo de inasistencia</span>
