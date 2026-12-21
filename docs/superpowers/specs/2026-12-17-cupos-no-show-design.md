@@ -162,7 +162,10 @@ o `no_contesta`, la misma transacción guarda la respuesta y crea la oferta a la
 siguiente persona elegible. Por eso CA2 espera 2 ofertas. Si no queda nadie, el
 cupo queda «sin candidatos». Quien rechaza o no contesta sigue en la lista para
 otros cupos. No hay segunda ronda para un mismo cupo: es la lectura literal de
-R5, y el README la menciona como mejora posible **[propuesta]**.
+R5, y el README la menciona como mejora posible **[propuesta]**. Si se cancela
+una cita recuperada, el cupo que nace salta a quienes rechazaron o no contestaron
+esa misma hora en los cupos anteriores de la cadena (pedido del usuario,
+2026-12-21): no tiene sentido volver a llamarlos por la hora que ya rechazaron.
 
 **Al aceptar [propuesta]:** en una transacción se guarda la respuesta, se crea
 una cita `agendada` con la hora, duración, profesional y box del cupo, tipo de

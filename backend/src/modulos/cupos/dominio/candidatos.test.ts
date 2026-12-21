@@ -24,6 +24,7 @@ const calcular = (cambios: Partial<Parameters<typeof calcularCandidatos>[0]>) =>
     lista: [persona('PAC-001')],
     citasActivas: [],
     yaOfrecidos: [],
+    ofrecidosEsaHora: [],
     conOfertaAbierta: [],
     ahora: '2026-12-16T12:00',
     ...cambios,
@@ -87,6 +88,11 @@ describe('R4: calcularCandidatos', () => {
     const r = calcular({ yaOfrecidos: ['PAC-001'] });
     expect(r.elegibles).toEqual([]);
     expect(r.saltados).toMatchObject([{ pacienteId: 'PAC-001', motivo: 'ya_ofrecido', citaConflicto: null }]);
+  });
+  it('salta a quien rechazó o no contestó esta misma hora en un cupo anterior', () => {
+    const r = calcular({ lista: [persona('PAC-001'), persona('PAC-002')], ofrecidosEsaHora: ['PAC-001'] });
+    expect(ids(r.elegibles)).toEqual(['PAC-002']);
+    expect(r.saltados).toMatchObject([{ pacienteId: 'PAC-001', motivo: 'ofrecido_esa_hora', citaConflicto: null }]);
   });
   it('tener otra oferta abierta avisa, pero no excluye', () => {
     expect(calcular({ conOfertaAbierta: ['PAC-001'] }).elegibles).toMatchObject([{ pacienteId: 'PAC-001', otraOfertaAbierta: true }]);

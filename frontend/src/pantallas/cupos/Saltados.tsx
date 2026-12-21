@@ -16,7 +16,11 @@ export const Saltados = ({ saltados }: { saltados: CandidatosCupo['saltados'] })
               <Icono nombre="impedido" className="mt-0.5 size-5 text-texto-2" />
               <span>
                 <b className="font-semibold">{p.pacienteId}</b>
-                {p.motivo === 'otro_centro' ? ' espera en otro centro' : ` ya tiene la cita ${p.citaConflicto} a esa hora`}
+                {p.motivo === 'otro_centro'
+                  ? ' espera en otro centro'
+                  : p.motivo === 'ofrecido_esa_hora'
+                    ? ' ya rechazó o no contestó esta hora'
+                    : ` ya tiene la cita ${p.citaConflicto} a esa hora`}
               </span>
             </li>
           ))}

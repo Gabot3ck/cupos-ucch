@@ -109,6 +109,7 @@ Donde el enunciado no define, se decidió:
 | Alguien llega sin haber confirmado | «Confirmar y registrar llegada» hace los dos cambios y registra ambos |
 | Registrar una llegada | Solo desde el día de la cita, porque no se puede deshacer |
 | Marca de riesgo en la agenda | Solo en citas agendadas o confirmadas: en las demás ya no hay nada que anticipar |
+| Cupo que nace de una cita recuperada | Salta a quienes rechazaron o no contestaron esa misma hora en los cupos anteriores; para otros horarios siguen en la lista |
 | La persona acepta | Se crea su cita y sale de la lista; sus otras ofertas abiertas quedan sin efecto |
 | La persona rechaza o no contesta | Sigue en la lista para otros cupos, sin segunda ronda en el mismo |
 

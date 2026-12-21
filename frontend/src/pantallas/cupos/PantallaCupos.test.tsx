@@ -27,7 +27,7 @@ const oferta = (ofertaId: string, pacienteId: string, estado: EstadoOferta): Ofe
 const LIBRE: CandidatosCupo = {
   cupo: CUPO,
   elegibles: [elegible(P022, 1, 18), elegible(P014, 2, 15), elegible(P031, 3, 26)],
-  saltados: [OTRO_CENTRO, { ...enEspera('PAC-081', 'Baja', '2026-10-01'), motivo: 'cita_a_esa_hora', citaConflicto: 'CIT-0086' }],
+  saltados: [OTRO_CENTRO, { ...enEspera('PAC-081', 'Baja', '2026-10-01'), motivo: 'cita_a_esa_hora', citaConflicto: 'CIT-0086' }, { ...enEspera('PAC-090', 'Baja', '2026-10-02'), motivo: 'ofrecido_esa_hora', citaConflicto: null }],
   explicacion: 'Con la misma prioridad, es quien espera hace más tiempo (18 días).',
   ofertas: [],
 };
@@ -77,6 +77,7 @@ describe('a quién corresponde', () => {
     const no = within(screen.getByRole('region', { name: 'No corresponde' }));
     expect(no.getByText('PAC-070').closest('li')).toHaveTextContent('PAC-070 espera en otro centro');
     expect(no.getByText('PAC-081').closest('li')).toHaveTextContent('PAC-081 ya tiene la cita CIT-0086 a esa hora');
+    expect(no.getByText('PAC-090').closest('li')).toHaveTextContent('PAC-090 ya rechazó o no contestó esta hora');
   });
 
   it('avisa si la persona tiene otra oferta abierta', async () => {

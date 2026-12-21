@@ -31,6 +31,35 @@ export const leerCupos = async (c: Consulta, demoId: string, cupoId: string | nu
   ).rows;
 
 /**
+ * Para cada cupo nacido de una cita recuperada, quienes rechazaron o no contestaron esa
+ * misma hora en los cupos anteriores de la cadena (cupo -> cita recuperada -> cupo...).
+ */
+export const ofrecidosEnCuposAnteriores = async (
+  c: Consulta,
+  demoId: string,
+  cupoId: string | null = null,
+): Promise<readonly { readonly cupoId: string; readonly pacienteId: string }[]> =>
+  (
+    await c.query<{ cupoId: string; pacienteId: string }>(
+      `with recursive cadena (cupo_id, anterior) as (
+         select k.cita_id, c.cupo_origen_id
+         from cupos k join citas c on c.demo_id = k.demo_id and c.cita_id = k.cita_id
+         where k.demo_id = $1 and c.cupo_origen_id is not null and ($2::text is null or k.cita_id = $2)
+         union
+         select x.cupo_id, c.cupo_origen_id
+         from cadena x join citas c on c.demo_id = $1 and c.cita_id = x.anterior
+         where c.cupo_origen_id is not null
+       )
+       select distinct x.cupo_id as "cupoId", o.paciente_id as "pacienteId"
+       from cadena x
+       join ofertas o on o.demo_id = $1 and o.cupo_id = x.anterior
+       join respuestas_oferta r on r.demo_id = o.demo_id and r.oferta_id = o.id
+       where r.respuesta in ('rechaza', 'no_contesta')`,
+      [demoId, cupoId],
+    )
+  ).rows;
+
+/**
  * Bloquea el cupo hasta el fin de la transacción; false si no existe. Bloquea la
  * fila de su cita cancelada (una por cupo), porque la app no tiene permiso para
  * actualizar `cupos` y PostgreSQL lo exige para `for update`.

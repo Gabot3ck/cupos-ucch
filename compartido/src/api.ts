@@ -124,7 +124,7 @@ export const CandidatosCupo = z.object({
     PersonaEnEspera.extend({ posicion: z.number().int(), diasEsperando: z.number().int(), otraOfertaAbierta: z.boolean() }),
   ),
   saltados: z.array(
-    PersonaEnEspera.extend({ motivo: z.enum(['otro_centro', 'cita_a_esa_hora', 'ya_ofrecido']), citaConflicto: z.string().nullable() }),
+    PersonaEnEspera.extend({ motivo: z.enum(['otro_centro', 'cita_a_esa_hora', 'ya_ofrecido', 'ofrecido_esa_hora']), citaConflicto: z.string().nullable() }),
   ),
   explicacion: z.string().nullable().meta({ description: 'Por qué corresponde a la primera persona' }),
   ofertas: z.array(OfertaHistorial),
