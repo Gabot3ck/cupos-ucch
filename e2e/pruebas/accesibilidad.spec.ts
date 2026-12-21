@@ -132,3 +132,41 @@ test('al filtrar la agenda, las citas mantienen su ancho', async ({ page }) => {
   expect(await ancho('/agenda?fecha=2026-12-17&box=B1')).toBeCloseTo(sinFiltro, 0);
   expect(await ancho('/agenda?fecha=2026-12-17&profesional=PROF-01')).toBeCloseTo(sinFiltro, 0);
 });
+
+test('la cabecera respira y el menú se ajusta al ancho', async ({ page }) => {
+  const nav = page.getByRole('navigation', { name: 'Principal' });
+  const medir = async (ancho: number) => {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    await page.goto('/agenda');
+    await nav.waitFor();
+    return page.evaluate(() => {
+      const caja = (e: Element) => e.getBoundingClientRect();
+      const enlaces = [...document.querySelectorAll('nav[aria-label="Principal"] a')].map(caja);
+      const circulo = caja(document.querySelector('nav[aria-label="Principal"] a > span')!);
+      const logo = caja(document.querySelector('header img')!);
+      const reloj = caja([...document.querySelectorAll('header button')].find((b) => b.textContent?.includes('Hora simulada'))!);
+      return {
+        arriba: logo.top,
+        circulo: circulo.width,
+        separacion: Math.min(...enlaces.slice(1).map((e, i) => e.left - enlaces[i]!.right)),
+        izquierda: enlaces[0]!.left - caja(document.querySelector('header img')!).left,
+        objetivo: Math.min(...enlaces.map((e) => Math.min(e.width, e.height))),
+        menuAReloj: reloj.top - Math.max(...enlaces.map((e) => e.bottom)),
+      };
+    });
+  };
+  const celular = await medir(390);
+  const tableta = await medir(820);
+  const limite = await medir(1023);
+  const escritorio = await medir(1366);
+  expect.soft([celular.circulo, tableta.circulo, escritorio.circulo]).toEqual([42, 43, 44]);
+  for (const m of [celular, tableta, limite, escritorio]) {
+    expect.soft(m.arriba).toBeGreaterThanOrEqual(20);
+    expect.soft(m.objetivo).toBeGreaterThanOrEqual(44);
+  }
+  for (const m of [celular, tableta, limite]) {
+    expect.soft(m.izquierda, 'menú alineado a la izquierda').toBeCloseTo(0, 0);
+    expect.soft(m.separacion).toBeGreaterThanOrEqual(24);
+    expect.soft(m.menuAReloj).toBeGreaterThanOrEqual(16);
+  }
+});
