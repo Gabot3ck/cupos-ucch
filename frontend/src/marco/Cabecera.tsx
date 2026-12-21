@@ -15,12 +15,13 @@ const VISTAS: readonly { readonly ruta: string; readonly nombre: string; readonl
 
 const Navegacion = () => (
   <nav aria-label="Principal" className="order-last w-full lg:order-none lg:ml-auto lg:w-auto">
-    <ul className="flex gap-6">
+    {/* Bajo 1024 px, columnas iguales: los círculos quedan a la misma distancia aunque los textos midan distinto. */}
+    <ul className="grid w-full max-w-[22rem] grid-cols-4 lg:flex lg:w-auto lg:max-w-none lg:gap-6">
       {VISTAS.map(({ ruta, nombre, icono }) => (
         <li key={ruta}>
           <NavLink
             to={ruta}
-            className="group flex min-h-11 min-w-11 flex-col items-center gap-1 text-sm aria-[current=page]:font-semibold lg:flex-row lg:gap-2.5 lg:text-base"
+            className="group flex min-h-11 min-w-11 flex-col items-center whitespace-nowrap gap-1 text-sm aria-[current=page]:font-semibold lg:flex-row lg:gap-2.5 lg:text-base"
           >
             {/* El enlace completo, con su texto, mantiene los 44 px para tocar; el círculo es solo el dibujo. */}
             <span className="grid size-[42px] place-items-center rounded-full md:size-[43px] lg:size-11 border border-azul text-azul group-hover:bg-halo group-aria-[current=page]:border-morado group-aria-[current=page]:bg-morado group-aria-[current=page]:text-white">

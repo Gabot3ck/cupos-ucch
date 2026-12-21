@@ -142,13 +142,14 @@ test('la cabecera respira y el menú se ajusta al ancho', async ({ page }) => {
     return page.evaluate(() => {
       const caja = (e: Element) => e.getBoundingClientRect();
       const enlaces = [...document.querySelectorAll('nav[aria-label="Principal"] a')].map(caja);
-      const circulo = caja(document.querySelector('nav[aria-label="Principal"] a > span')!);
+      const circulos = [...document.querySelectorAll('nav[aria-label="Principal"] a > span')].map(caja);
+      const circulo = circulos[0]!;
       const logo = caja(document.querySelector('header img')!);
       const reloj = caja([...document.querySelectorAll('header button')].find((b) => b.textContent?.includes('Hora simulada'))!);
       return {
         arriba: logo.top,
         circulo: circulo.width,
-        separacion: Math.min(...enlaces.slice(1).map((e, i) => e.left - enlaces[i]!.right)),
+        entreCirculos: circulos.slice(1).map((c, i) => c.left - circulos[i]!.right),
         izquierda: enlaces[0]!.left - caja(document.querySelector('header img')!).left,
         objetivo: Math.min(...enlaces.map((e) => Math.min(e.width, e.height))),
         menuAReloj: reloj.top - Math.max(...enlaces.map((e) => e.bottom)),
@@ -166,7 +167,9 @@ test('la cabecera respira y el menú se ajusta al ancho', async ({ page }) => {
   }
   for (const m of [celular, tableta, limite]) {
     expect.soft(m.izquierda, 'menú alineado a la izquierda').toBeCloseTo(0, 0);
-    expect.soft(m.separacion).toBeGreaterThanOrEqual(24);
+    // Los círculos quedan a la misma distancia, aunque «Recordatorios» sea más largo que «Panel».
+    expect.soft(Math.max(...m.entreCirculos) - Math.min(...m.entreCirculos), 'distancias iguales').toBeLessThanOrEqual(1);
+    expect.soft(Math.min(...m.entreCirculos)).toBeGreaterThanOrEqual(38);
     expect.soft(m.menuAReloj).toBeGreaterThanOrEqual(16);
   }
 });
